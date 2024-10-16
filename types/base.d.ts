@@ -1,3 +1,4 @@
+// 日志类型
 declare enum TraceTypes {
   // PV/UV
   PAGE_VIEW = "PageView",
@@ -19,6 +20,7 @@ declare enum TraceTypes {
   CUSTOMER = "Customer",
 }
 
+// 浏览器类型
 declare enum BrowserType {
   // 手机端浏览器
   MOBILE = "mobile",
@@ -30,6 +32,7 @@ declare enum BrowserType {
   MINI_PROGRAM = "miniProgram",
 }
 
+// 日志级别
 declare enum TraceLevelType {
   // 告警级别
   error = "error",
@@ -41,6 +44,7 @@ declare enum TraceLevelType {
   debug = "debug",
 }
 
+// 客户端类型
 declare enum TraceClientTypes {
   // 安卓
   ANDROID_H5 = "android",
@@ -108,9 +112,10 @@ type BaseAppTrace = {
   level: TraceLevelType;
 };
 
-interface BaseTraceInfo extends 
-  IBaseTrace, 
-  IBaseBrowserTrace, 
-  IBaseUserTrace, 
-  IBasePageTrace, 
-  BaseAppTrace {}
+// 日志基本类型
+interface IBaseTraceInfo extends
+  IBaseTrace,
+  IBaseBrowserTrace,
+  IBaseUserTrace,
+  IBasePageTrace,
+  BaseAppTrace { }
