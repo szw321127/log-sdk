@@ -66,7 +66,7 @@ interface TractDataCodeError extends ITraceBaseData {
   stack: [];
 }
 
-// 请求类信息
+// 请求类型接口
 interface TraceDataFetch extends ITraceBaseData {
   // 执行时间，用于统计耗时
   elapsedTime: number
@@ -82,19 +82,19 @@ interface TraceDataFetch extends ITraceBaseData {
   status: number;
 }
 
-// Promise类型
+// Promise类型接口
 interface TraceDataPromise extends ITraceBaseData {}
 
-// 资源类型
+// 资源类型接口
 interface TraceDataResource extends ITraceBaseData {}
 
-// 普通日志
+// 普通日志接口
 interface TraceDataLog extends ITraceBaseData {
   // 标签
   tag: string;
 }
 
-// PV/UV
+// PV/UV 接口
 interface TraceDataPageView extends ITraceBaseData {
   // 路由
   route: string
