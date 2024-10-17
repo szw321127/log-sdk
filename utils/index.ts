@@ -21,3 +21,19 @@ export const getFingerprintId = (options?: FingerprintOptions) => {
   const crc = bin2hex(bin.slice(-16, -12));
   return crc;
 };
+
+export const bin2hex = (bin: string) => {
+    // 填充二进制字符串，使其长度成为4的倍数
+    while (bin.length % 4 !== 0) {
+        bin = '0' + bin;
+    }
+
+    let hex = '';
+    for (let i = 0; i < bin.length; i += 4) {
+        let chunk = bin.slice(i, i + 4);
+        let decimal = parseInt(chunk, 2);
+        hex += decimal.toString(16).toUpperCase();
+    }
+    return hex;
+}
+
