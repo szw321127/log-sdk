@@ -113,9 +113,4 @@ type BaseAppTrace = {
 };
 
 // 日志基本类型
-interface IBaseTraceInfo extends
-  IBaseTrace,
-  IBaseBrowserTrace,
-  IBaseUserTrace,
-  IBasePageTrace,
-  BaseAppTrace { }
+interface IBaseTraceInfo extends IBaseTrace, IBaseBrowserTrace, IBaseUserTrace, IBasePageTrace, BaseAppTrace {}
