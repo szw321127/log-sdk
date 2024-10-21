@@ -1,3 +1,6 @@
+export * from "./webvitals";
+export * from "./interface";
+
 /**
  * 帆布指纹识别技术。它是一种利用帆布纹理特征进行身份验证的方法。
  * 具体实现的思路，就是利用 HTML5 的画布的 Canvas 特性，通过 Canvas 生成的图片，然后转换成哈希码，从而形成用户指纹。
@@ -23,17 +26,33 @@ export const getFingerprintId = (options?: FingerprintOptions) => {
 };
 
 export const bin2hex = (bin: string) => {
-    // 填充二进制字符串，使其长度成为4的倍数
-    while (bin.length % 4 !== 0) {
-        bin = '0' + bin;
-    }
+  // 填充二进制字符串，使其长度成为4的倍数
+  while (bin.length % 4 !== 0) {
+    bin = "0" + bin;
+  }
 
-    let hex = '';
-    for (let i = 0; i < bin.length; i += 4) {
-        let chunk = bin.slice(i, i + 4);
-        let decimal = parseInt(chunk, 2);
-        hex += decimal.toString(16).toUpperCase();
-    }
-    return hex;
-}
+  let hex = "";
+  for (let i = 0; i < bin.length; i += 4) {
+    let chunk = bin.slice(i, i + 4);
+    let decimal = parseInt(chunk, 2);
+    hex += decimal.toString(16).toUpperCase();
+  }
+  return hex;
+};
 
+export const getFetchStatusLevel = (status: number): TraceDataSeverity => {
+  if (status >= 500) {
+    return TraceDataSeverity.Critical;
+  } else if (status >= 400) {
+    return TraceDataSeverity.Error;
+  } else if (status >= 300) {
+    return TraceDataSeverity.Warning;
+  } else if (status >= 200) {
+    return TraceDataSeverity.Info;
+  } else {
+    return TraceDataSeverity.Else;
+  }
+};
+
+// 获取时间
+export const getTimestamp = (): number => Date.now()

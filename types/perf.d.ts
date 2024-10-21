@@ -1,17 +1,22 @@
 
 // webVitals性能收集信息接口
+
+type TracePerfRating = 'good' | 'needs improvement' | 'poor'
+
 interface ITracePerf {
   id: string
+  // 指标值
   LCP?: number
-  // LCPRating?: TracePerfRating
+  // 指标衡量值
+  LCPRating?: TracePerfRating
   FID?: number
-  // FIDRating?: TracePerfRating
+  FIDRating?: TracePerfRating
   FCP?: number
-  // FCPRating?: TracePerfRating
+  FCPRating?: TracePerfRating
   TTFB?: number
-  // TTFBRating?: TracePerfRating
+  TTFBRating?: TracePerfRating
   CLS?: number
-  // CLSRating?: TracePerfRating
+  CLSRating?: TracePerfRating
   INP?: number
-  // INPRating?: TracePerfRating
+  INPRating?: TracePerfRating
 }
