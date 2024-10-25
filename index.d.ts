@@ -43,6 +43,4 @@ export type TraceOptions = {
   appId: string;
 };
 
-declare const init: (options: TraceOptions) => IBaseTrace;
-
-export { init };
+export const init: (options: TraceOptions) => IBaseTrace;
