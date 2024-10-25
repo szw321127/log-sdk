@@ -36,10 +36,10 @@ export interface IBaseTrace {
 }
 
 export type TraceOptions = {
-  perfOnSend: () => void;
-  perfBeforeSend: () => void;
-  dsn: string;
+  perfOnSend?: () => void;
+  perfBeforeSend?: () => void;
   debug?: boolean;
+  dsn: string;
   appId: string;
 };
 
