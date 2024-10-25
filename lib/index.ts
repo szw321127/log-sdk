@@ -1,8 +1,9 @@
 import { BaseTrace } from "@/core";
+import { IBaseTrace, TraceOptions } from "index";
 
 let instance: IBaseTrace;
 
-export const init = (options: TraceOptions) => {
+const init = (options: TraceOptions) => {
   if (!options.appId) {
     return console.error(new Error("appId is required"));
   }
@@ -13,5 +14,7 @@ export const init = (options: TraceOptions) => {
   options.debug && console.log("instance: ", instance);
   return instance;
 };
+
+export default init;
 
 globalThis.$traceInit = init;
