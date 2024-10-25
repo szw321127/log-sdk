@@ -4,6 +4,8 @@
   "description": "全链路日志SDK",
   "main": "./dist/log-sdk.umd.js",
   "module": "./dist/log-sdk.es.js",
+  "type": "module",
+  "types": "./typings/index.d.ts",
   "exports": {
     ".": {
       "import": "./dist/log-sdk.es.js",
