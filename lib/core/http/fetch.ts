@@ -1,4 +1,4 @@
-import { getSw8, getTimestamp } from "@/core";
+import { getSw8, getTimestamp } from "lib/core";
 const { fetch: originFetch } = globalThis;
 
 // 拦截fetch

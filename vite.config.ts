@@ -8,7 +8,7 @@ export default defineConfig(({ command, mode }) => {
   return {
     build: {
       lib: {
-        entry: "src/index.ts",
+        entry: "lib/index.ts",
         name: "log-sdk",
         formats: ["es", "iife", "cjs", "umd"],
         fileName: (format) => `log-sdk.${format}.js`,
@@ -25,7 +25,7 @@ export default defineConfig(({ command, mode }) => {
     },
     resolve: {
       alias: {
-        "@": join(__dirname, "src"),
+        "@": join(__dirname, "lib"),
       },
     },
   };

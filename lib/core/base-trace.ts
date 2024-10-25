@@ -26,7 +26,7 @@ import {
   TraceLevelType,
   getBrowserType,
   getClientType,
-} from "@/core";
+} from "lib/core";
 
 export type TraceOptions = {
   perfOnSend: () => void;
