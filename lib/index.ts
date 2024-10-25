@@ -1,4 +1,4 @@
-import { BaseTrace, TraceOptions } from "@/core";
+import { BaseTrace } from "@/core";
 
 let instance: IBaseTrace;
 

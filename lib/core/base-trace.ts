@@ -28,14 +28,6 @@ import {
   getClientType,
 } from "@/core";
 
-export type TraceOptions = {
-  perfOnSend: () => void;
-  perfBeforeSend: () => void;
-  dsn: string;
-  debug?: boolean;
-  appId: string;
-};
-
 export class BaseTrace implements IBaseTrace {
   // 上报间隔
   private sendTimer: number = 1000;

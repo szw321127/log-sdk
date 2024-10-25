@@ -1,5 +1,5 @@
 // 一份错误信息的类型集合
-type TraceTypeData =
+declare type TraceTypeData =
   | TraceDataFetch
   | TractDataCodeError
   | TraceDataPromise
@@ -8,13 +8,13 @@ type TraceTypeData =
   | TraceDataPageView;
 
 // 操作行为日志集合
-type TraceBreadcrumbs = ITraceAction[];
+declare type TraceBreadcrumbs = ITraceAction[];
 
 // 性能
-type TracePerfs = ITracePerf[];
+declare type TracePerfs = ITracePerf[];
 
 // 完整日志类型
-interface TraceData extends IBaseTraceInfo {
+declare interface TraceData extends IBaseTraceInfo {
   // 记录错误信息
   data?: TraceTypeData;
   // 记录操作行为
@@ -23,7 +23,7 @@ interface TraceData extends IBaseTraceInfo {
   perf?: ITracePerf;
 }
 
-interface IBaseTrace {
+declare interface IBaseTrace {
   // 等待上报数据队列
   queue: TraceData[];
   // 浏览器信息
@@ -59,3 +59,13 @@ interface IBaseTrace {
   // 错误日志
   error(message: string, tag?: string): void;
 }
+
+declare type TraceOptions = {
+  perfOnSend: () => void;
+  perfBeforeSend: () => void;
+  dsn: string;
+  debug?: boolean;
+  appId: string;
+};
+
+declare const init: (options: TraceOptions) => IBaseTrace;
