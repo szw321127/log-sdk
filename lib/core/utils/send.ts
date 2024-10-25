@@ -1,5 +1,5 @@
 import { encode } from "js-base64";
-import { safeStringify } from "lib/core";
+import { safeStringify } from "@/core";
 
 export function sendByImg(url: string, data: TraceData) {
   const spliceStr = url.indexOf("?") === -1 ? "?" : "&";

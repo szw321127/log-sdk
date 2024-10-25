@@ -11,7 +11,7 @@ import {
   TracePerfRating,
   TraceClientTypes,
   BrowserType,
-} from "lib/core";
+} from "@/core";
 
 /**
  * 根据HTTP状态码获取跟踪数据的严重级别
