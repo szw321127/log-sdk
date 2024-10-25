@@ -30,6 +30,8 @@ interface IBaseTrace {
   userAgent: string;
   // 浏览器类型
   browserType: string;
+  // 客户端类型
+  clientType: string;
   // fingerprintId
   fpId: string | undefined;
   // 页面ID

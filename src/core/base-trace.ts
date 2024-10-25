@@ -18,14 +18,14 @@ import {
   interceptXHR,
   initNetworkInterceptor,
   // enums
-  BrowserType,
   TraceDataSeverity,
   BreadcrumbTypes,
   BreadcrumbsCategorys,
   TraceDataTypes,
   TraceTypes,
   TraceLevelType,
-  TraceClientTypes,
+  getBrowserType,
+  getClientType,
 } from "@/core";
 
 export type TraceOptions = {
@@ -46,7 +46,9 @@ export class BaseTrace implements IBaseTrace {
   // 浏览器信息
   public userAgent = navigator.userAgent;
   // 浏览器类型
-  public browserType = BrowserType.MOBILE;
+  public browserType = getBrowserType();
+  // 客户端类型
+  public clientType = getClientType();
   // fingerprintId
   public fpId: string | undefined = "";
   // 页面ID
@@ -243,10 +245,10 @@ export class BaseTrace implements IBaseTrace {
       breadcrumbs: this.breadcrumb,
       traceId: uuid(),
       ua: this.userAgent,
-      bt: this.browserType,
+      browserType: this.browserType,
       fpId: this.fpId!,
       appId: this.appId,
-      clientType: TraceClientTypes.BROWSER_H5,
+      clientType: this.clientType,
       url: document.URL,
       pid: this.pageId,
     };

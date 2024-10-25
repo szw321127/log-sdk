@@ -9,6 +9,8 @@ import {
   TraceTypes,
   TraceLevelType,
   TracePerfRating,
+  TraceClientTypes,
+  BrowserType,
 } from "@/core";
 
 /**
@@ -66,6 +68,12 @@ export function hashCode(str: string): number {
   return hash;
 }
 
+/**
+ * 将数据类型转换为行为类型
+ *
+ * @param data 数据类型
+ * @returns 返回对应的行为类型
+ */
 export function dataTypes2BreadcrumbsType(data: TraceDataTypes) {
   switch (data) {
     case TraceDataTypes.JAVASCRIPT:
@@ -90,6 +98,12 @@ export function dataTypes2BreadcrumbsType(data: TraceDataTypes) {
   }
 }
 
+/**
+ * 将数据类别转换为行为类别
+ *
+ * @param data 数据类别，类型为 TraceDataTypes 枚举
+ * @returns 返回对应的行为类别，类型为 BreadcrumbsCategorys 枚举
+ */
 export function dataCategory2BreadcrumbsCategory(data: TraceDataTypes) {
   switch (data) {
     case TraceDataTypes.JAVASCRIPT:
@@ -113,6 +127,12 @@ export function dataCategory2BreadcrumbsCategory(data: TraceDataTypes) {
   }
 }
 
+/**
+ * 根据给定的类型获取跟踪数据的类型
+ *
+ * @param type 跟踪数据类型
+ * @returns 返回跟踪数据的类型
+ */
 export function getTraceDataType(type: TraceDataTypes) {
   switch (type) {
     case TraceDataTypes.PROMISE:
@@ -135,6 +155,12 @@ export function getTraceDataType(type: TraceDataTypes) {
   }
 }
 
+/**
+ * 根据性能数据获取性能级别
+ *
+ * @param data 性能数据对象
+ * @returns 性能级别枚举值
+ */
 export function getPerfLevel(data: ITracePerf): TraceLevelType {
   let level = TraceLevelType.info;
   if (
@@ -160,6 +186,12 @@ export function getPerfLevel(data: ITracePerf): TraceLevelType {
   return level;
 }
 
+/**
+ * 根据日志级别获取对应的 TraceLevelType
+ *
+ * @param level 日志级别
+ * @returns 返回对应的 TraceLevelType 类型
+ */
 export function getTraceDataLevel(level: TraceDataSeverity) {
   switch (level) {
     case TraceDataSeverity.High:
@@ -176,6 +208,13 @@ export function getTraceDataLevel(level: TraceDataSeverity) {
   }
 }
 
+/**
+ * 初始化网络拦截器
+ *
+ * @param instance 追踪实例
+ * @param target 网络请求类型，fetch 或 xhr
+ * @returns 返回包含拦截逻辑的对象
+ */
 export function initNetworkInterceptor(instance: IBaseTrace, target: "fetch" | "xhr") {
   return {
     appId: instance.appId,
@@ -234,6 +273,11 @@ export function initNetworkInterceptor(instance: IBaseTrace, target: "fetch" | "
   };
 }
 
+/**
+ * 生成一个UUID
+ *
+ * @returns 返回生成的UUID字符串
+ */
 export function uuid() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
     var r = (Math.random() * 16) | 0,
@@ -242,6 +286,12 @@ export function uuid() {
   });
 }
 
+/**
+ * 安全地将对象转换为JSON字符串
+ *
+ * @param obj 要转换的对象
+ * @returns 转换后的JSON字符串，如果对象中存在循环引用，则引用部分将被替换为空字符串
+ */
 export function safeStringify(obj: object): string {
   const set = new Set();
   const str = JSON.stringify(obj, function (_key, value) {
@@ -255,6 +305,15 @@ export function safeStringify(obj: object): string {
   return str;
 }
 
+/**
+ * 生成sw8追踪信息字符串
+ *
+ * @param options 参数对象
+ * @param options.appId 应用ID
+ * @param options.herf 目标地址
+ * @param options.pagePath 页面路径
+ * @returns sw8追踪信息字符串
+ */
 export function getSw8({ appId, herf, pagePath }: { appId: string; herf: string; pagePath: string }) {
   const traceId = uuid();
   const traceSegmentId = uuid();
@@ -276,4 +335,57 @@ export function getSw8({ appId, herf, pagePath }: { appId: string; herf: string;
   // 本请求的目标地址（Peer），是 BASE64 编码的字符串，其内容是客户端用于访问目标服务的网络地址（不一定是 IP + 端口）。
   const peer = String(encode(herf));
   return `${sample}-${traceIdStr}-${segmentId}-${spanId}-${service}-${instance}-${endpoint}-${peer}`;
+}
+
+/**
+ * 获取浏览器类型
+ *
+ * @returns 浏览器类型
+ */
+export function getBrowserType(): BrowserType {
+  const userAgent = navigator.userAgent || navigator.vendor || (globalThis as any).opera;
+
+  // 检查是否为移动端浏览器
+  if (/Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent)) {
+    return BrowserType.MOBILE;
+  }
+
+  // 检查是否为PC浏览器
+  if (/Chrome|Firefox|Safari|Opera|IE|Edge/i.test(userAgent) && !/Mobile/i.test(userAgent)) {
+    return BrowserType.PC;
+  }
+
+  // 检查是否为WebView（这个方法可能不是百分之百准确，因为WebView的用户代理字符串可能会因设备和平台的不同而有所变化）
+  if (/Version\/[\d\.]+.*Chrome/.test(userAgent)) {
+    // 针对Android WebView
+    return BrowserType.WEBVIEW;
+  }
+
+  if (/miniProgram/i.test(userAgent)) {
+    return BrowserType.MINI_PROGRAM;
+  }
+
+  // 如果无法识别，返回未知类型
+  return BrowserType.UNKNOWN;
+}
+
+export function getClientType(): TraceClientTypes {
+  const userAgent = navigator.userAgent || navigator.vendor || (globalThis as any).opera;
+  // 安卓检测
+  const androidRegex = /Android/i;
+  if (androidRegex.test(userAgent)) {
+    return TraceClientTypes.ANDROID_H5;
+  }
+
+  // iOS 检测
+  const iosRegex = /iPhone|iPad|iPod/i;
+  if (iosRegex.test(userAgent)) {
+    return TraceClientTypes.IOS_H5;
+  }
+
+  if (/Chrome|Firefox|Safari|Opera|IE|Edge/i.test(userAgent)) {
+    return TraceClientTypes.BROWSER_H5;
+  }
+
+  return TraceClientTypes.PC_H5;
 }

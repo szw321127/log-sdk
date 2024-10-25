@@ -30,6 +30,8 @@ declare enum BrowserType {
   WEBVIEW = "webview",
   // 小程序
   MINI_PROGRAM = "miniProgram",
+  // 未知
+  UNKNOWN = "unknown",
 }
 
 // 日志级别
@@ -73,7 +75,7 @@ interface IBaseBrowserTrace {
   // 当前浏览器的UserAgent
   ua: string;
   // 浏览器类型
-  bt: BrowserType;
+  browserType: BrowserType;
 }
 
 // 页面相关字段基类

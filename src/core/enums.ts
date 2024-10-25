@@ -30,6 +30,8 @@ export enum BrowserType {
   WEBVIEW = "webview",
   // 小程序
   MINI_PROGRAM = "miniProgram",
+  // 未知
+  UNKNOWN = "unknown",
 }
 
 // 日志级别
