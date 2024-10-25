@@ -6,10 +6,9 @@
   "module": "./dist/log-sdk.es.js",
   "types": "index.d.ts",
   "exports": {
-    ".": {
-      "import": "./dist/log-sdk.es.js",
-      "require": "./dist/log-sdk.umd.js"
-    }
+    "types": "./index.d.ts",
+    "import": "./dist/log-sdk.es.js",
+    "require": "./dist/log-sdk.umd.js"
   },
   "repository": {
     "type": "git",
