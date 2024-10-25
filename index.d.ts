@@ -45,4 +45,4 @@ export type TraceOptions = {
 
 declare const init: (options: TraceOptions) => IBaseTrace;
 
-export default init;
+export { init };
