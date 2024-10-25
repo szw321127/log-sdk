@@ -96,11 +96,13 @@ export class BaseTrace implements IBaseTrace {
     });
   }
   public onGlobalError() {
-    window.addEventListener("error", this.saveError);
+    window.addEventListener("error", (e) => {
+      this.saveError(e);
+    });
   }
   public onGlobalClick() {
-    window.addEventListener("click", (event) => {
-      const target = event.target as HTMLElement;
+    window.addEventListener("click", (e) => {
+      const target = e.target as HTMLElement;
       const innerHTML = target.innerHTML;
       const bc: ITraceAction = {
         name: "click",
@@ -171,7 +173,7 @@ export class BaseTrace implements IBaseTrace {
     let breadcrumbData: ITraceAction;
     if (!isResTarget) {
       traceData = {
-        dataId: 0,
+        dataId: -1,
         name: "script-error",
         level: TraceDataSeverity.Error,
         message: event.message,
