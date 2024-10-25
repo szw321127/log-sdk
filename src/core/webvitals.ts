@@ -1,5 +1,4 @@
-import { onCLS, onFCP, onFID, onINP, onLCP, onTTFB } from "web-vitals";
-import { Metric } from "web-vitals";
+import { onCLS, onFCP, onFID, onINP, onLCP, onTTFB, Metric } from "web-vitals";
 
 const SCORE_RANGE_LCP: [number, number] = [2500, 4500];
 const SCORE_RANGE_FID: [number, number] = [100, 300];
@@ -30,3 +29,7 @@ export const onVitals = (saveMetric: (metric: Metric) => void) => {
   onINP(saveMetric);
   onFCP(saveMetric);
 };
+
+export function generateUniqueId() {
+  return `v1-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+}

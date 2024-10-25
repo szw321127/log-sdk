@@ -32,21 +32,22 @@ declare enum BreadcrumbTypes {
   CUSTOMER = "Customer",
 }
 
-// 基类行为日志接口
+/** 以下是业务数据类型 */
+
 interface ITraceBaseAction {
   // 动作名称
-  name: string;
+  name?: string;
   // 动作参数
   level: TraceDataSeverity;
   // 动作时间
-  time: string;
+  time: number;
   // 日志类型
   type: BreadcrumbTypes;
   // 行为分类
   category: BreadcrumbsCategorys;
 }
 
-// 行为日志接口
+// 行为日志
 interface ITraceAction extends ITraceBaseAction {
   // 行为动作相关的信息，可以是DOM，可以是错误信息，可以是自定义信息
   message?: string;

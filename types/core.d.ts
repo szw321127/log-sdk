@@ -7,3 +7,5 @@ type FingerprintOptions = {
 };
 
 type Quotas = "FCP" | "TTFB" | "LCP" | "CLS" | "FID" | "INP";
+
+declare function interceptFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;

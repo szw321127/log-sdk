@@ -57,15 +57,15 @@ declare enum TraceClientTypes {
 }
 
 // 全链路日志基类
-interface IBaseTrace {
+interface ITraceBase {
   // 唯一ID，用户侧生成
   traceId: string;
   // 日志类型
   type: TraceTypes;
   // 日志产生时间
-  createdAt: string;
+  createdAt: number;
   // 日志最后更新时间
-  updatedAt: string;
+  updatedAt: number;
 }
 
 // 浏览器相关字段基类
@@ -113,4 +113,4 @@ type BaseAppTrace = {
 };
 
 // 日志基本类型
-interface IBaseTraceInfo extends IBaseTrace, IBaseBrowserTrace, IBaseUserTrace, IBasePageTrace, BaseAppTrace {}
+interface IBaseTraceInfo extends ITraceBase, IBaseBrowserTrace, IBaseUserTrace, IBasePageTrace, BaseAppTrace {}

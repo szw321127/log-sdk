@@ -1,4 +1,5 @@
 declare global {
-  var traceSdk: IBaseTraceAction;
+  var $trace: IBaseTraceAction;
+  var $traceInit: (options: TraceOptions) => IBaseTraceAction;
 }
 export {};

@@ -1,0 +1,279 @@
+export * from "./fingerprint";
+export * from "./send";
+import { encode } from "js-base64";
+import {
+  TraceDataSeverity,
+  TraceDataTypes,
+  BreadcrumbTypes,
+  BreadcrumbsCategorys,
+  TraceTypes,
+  TraceLevelType,
+  TracePerfRating,
+} from "@/core";
+
+/**
+ * 根据HTTP状态码获取跟踪数据的严重级别
+ *
+ * @param status HTTP状态码
+ * @returns 返回跟踪数据的严重级别
+ */
+export const getFetchStatusLevel = (status: number): TraceDataSeverity => {
+  if (status >= 500) {
+    return TraceDataSeverity.Critical;
+  } else if (status >= 400) {
+    return TraceDataSeverity.Error;
+  } else if (status >= 300) {
+    return TraceDataSeverity.Warning;
+  } else if (status >= 200) {
+    return TraceDataSeverity.Info;
+  } else {
+    return TraceDataSeverity.Else;
+  }
+};
+
+/**
+ * 获取时间
+ */
+export const getTimestamp = (): number => Date.now();
+
+/**
+ * 判断给定的元素是否是资源加载目标元素
+ *
+ * @param target 目标元素
+ * @returns 如果目标是 HTMLScriptElement、HTMLLinkElement、HTMLImageElement、HTMLVideoElement 或 HTMLAudioElement 之一，则返回 true；否则返回 false
+ */
+export const isResourceTarget = (target: HTMLElement) =>
+  target instanceof HTMLScriptElement ||
+  target instanceof HTMLLinkElement ||
+  target instanceof HTMLImageElement ||
+  target instanceof HTMLVideoElement ||
+  target instanceof HTMLAudioElement;
+
+/**
+ * 计算给定字符串的哈希值
+ *
+ * @param str 要计算哈希值的字符串
+ * @returns 返回计算后的哈希值
+ */
+export function hashCode(str: string): number {
+  let hash = 0;
+  if (str.length === 0) return hash;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = (hash << 5) - hash + char;
+    hash |= 0;
+  }
+  return hash;
+}
+
+export function dataTypes2BreadcrumbsType(data: TraceDataTypes) {
+  switch (data) {
+    case TraceDataTypes.JAVASCRIPT:
+    case TraceDataTypes.UNKNOWN:
+    case TraceDataTypes.UNKNOWN_FUNCTION:
+    case TraceDataTypes.REACT:
+    case TraceDataTypes.VUE:
+      return BreadcrumbTypes.CODE_ERROR;
+    case TraceDataTypes.PROMISE:
+      return BreadcrumbTypes.UNHANDLEDREJECTION;
+    case TraceDataTypes.HTTP:
+      return BreadcrumbTypes.FETCH;
+    case TraceDataTypes.PERF:
+    case TraceDataTypes.LOG:
+      return BreadcrumbTypes.CONSOLE;
+    case TraceDataTypes.RESOURCE:
+      return BreadcrumbTypes.RESOURCE;
+    case TraceDataTypes.ROUTE:
+      return BreadcrumbTypes.ROUTE;
+    default:
+      return BreadcrumbTypes.CUSTOMER;
+  }
+}
+
+export function dataCategory2BreadcrumbsCategory(data: TraceDataTypes) {
+  switch (data) {
+    case TraceDataTypes.JAVASCRIPT:
+    case TraceDataTypes.UNKNOWN:
+    case TraceDataTypes.UNKNOWN_FUNCTION:
+      return BreadcrumbsCategorys.Exception;
+    case TraceDataTypes.REACT:
+    case TraceDataTypes.VUE:
+      return BreadcrumbsCategorys.Lifecycle;
+    case TraceDataTypes.PROMISE:
+      return BreadcrumbsCategorys.Exception;
+    case TraceDataTypes.HTTP:
+      return BreadcrumbsCategorys.Http;
+    case TraceDataTypes.PERF:
+    case TraceDataTypes.LOG:
+      return BreadcrumbsCategorys.Debug;
+    case TraceDataTypes.RESOURCE:
+      return BreadcrumbsCategorys.Http;
+    case TraceDataTypes.ROUTE:
+      return BreadcrumbsCategorys.Lifecycle;
+  }
+}
+
+export function getTraceDataType(type: TraceDataTypes) {
+  switch (type) {
+    case TraceDataTypes.PROMISE:
+    case TraceDataTypes.UNKNOWN:
+    case TraceDataTypes.UNKNOWN_FUNCTION:
+    case TraceDataTypes.JAVASCRIPT:
+      return TraceTypes.CODE_ERROR;
+    case TraceDataTypes.REACT:
+    case TraceDataTypes.VUE:
+    case TraceDataTypes.ROUTE:
+      return TraceTypes.EVENT;
+    case TraceDataTypes.PERF:
+      return TraceTypes.PERF;
+    case TraceDataTypes.HTTP:
+      return TraceTypes.FETCH;
+    case TraceDataTypes.RESOURCE:
+      return TraceTypes.RESOURCE;
+    default:
+      return TraceTypes.CUSTOMER;
+  }
+}
+
+export function getPerfLevel(data: ITracePerf): TraceLevelType {
+  let level = TraceLevelType.info;
+  if (
+    data.LCPRating === TracePerfRating.POOR ||
+    data.FIDRating === TracePerfRating.POOR ||
+    data.FCPRating === TracePerfRating.POOR ||
+    data.TTFBRating === TracePerfRating.POOR ||
+    data.CLSRating === TracePerfRating.POOR ||
+    data.INPRating === TracePerfRating.POOR
+  ) {
+    level = TraceLevelType.error;
+  }
+  if (
+    data.LCPRating === TracePerfRating.NEEDS_IMPROVEMENT ||
+    data.CLSRating === TracePerfRating.NEEDS_IMPROVEMENT ||
+    data.FCPRating === TracePerfRating.NEEDS_IMPROVEMENT ||
+    data.FIDRating === TracePerfRating.NEEDS_IMPROVEMENT ||
+    data.INPRating === TracePerfRating.NEEDS_IMPROVEMENT ||
+    data.TTFBRating === TracePerfRating.NEEDS_IMPROVEMENT
+  ) {
+    level = TraceLevelType.warn;
+  }
+  return level;
+}
+
+export function getTraceDataLevel(level: TraceDataSeverity) {
+  switch (level) {
+    case TraceDataSeverity.High:
+    case TraceDataSeverity.Critical:
+    case TraceDataSeverity.Error:
+      return TraceLevelType.error;
+    case TraceDataSeverity.Warning:
+      return TraceLevelType.warn;
+    case TraceDataSeverity.Debug:
+    case TraceDataSeverity.Low:
+      return TraceLevelType.debug;
+    default:
+      return TraceLevelType.info;
+  }
+}
+
+export function initNetworkInterceptor(instance: IBaseTrace, target: "fetch" | "xhr") {
+  return {
+    appId: instance.appId,
+    pagePath: globalThis.location.pathname,
+    onError: (message: OnFetchError) => {
+      instance.debug && console.log("[onFetchError] message: ", message);
+      const traceBaseData: ITraceBaseData = {
+        dataId: hashCode(`${message.url}-${message.method}-${message.status}-${message.statusText}`),
+        name: `${target}-error`,
+        level: TraceDataSeverity.Critical,
+        message: "",
+        time: getTimestamp(),
+        type: TraceDataTypes.HTTP,
+      };
+      const errorData: TraceDataFetch = {
+        ...traceBaseData,
+        url: message.url,
+        status: message.status,
+        message: message.statusText,
+        method: message.method,
+        body: message.body,
+        elapsedTime: message.elapsedTime,
+        httpType: target,
+      };
+      instance.queue.push(instance.setTraceData(errorData));
+    },
+    onBefore: (props: OnBeforeOptions) => {
+      instance.saveBreadcrumb({
+        name: target,
+        level: TraceDataSeverity.Normal,
+        type: BreadcrumbTypes.FETCH,
+        category: BreadcrumbsCategorys.Http,
+        message: props.url,
+        time: getTimestamp(),
+        request: {
+          method: props.method,
+          url: props.url,
+          options: props.options,
+        },
+      });
+    },
+    onAfter: (result: Response) => {
+      instance.saveBreadcrumb({
+        name: target,
+        level: TraceDataSeverity.Normal,
+        type: BreadcrumbTypes.FETCH,
+        category: BreadcrumbsCategorys.Http,
+        message: result.status + " " + result.statusText,
+        time: getTimestamp(),
+        response: {
+          status: result.status,
+          statusText: result.statusText,
+        },
+      });
+    },
+  };
+}
+
+export function uuid() {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+    var r = (Math.random() * 16) | 0,
+      v = c == "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+export function safeStringify(obj: object): string {
+  const set = new Set();
+  const str = JSON.stringify(obj, function (_key, value) {
+    if (set.has(value)) {
+      return "";
+    }
+    typeof value === "object" && set.add(value);
+    return value;
+  });
+  set.clear();
+  return str;
+}
+
+export function getSw8({ appId, herf, pagePath }: { appId: string; herf: string; pagePath: string }) {
+  const traceId = uuid();
+  const traceSegmentId = uuid();
+  const appVersion = "v1.0.0";
+  // 采样（Sample），0 或 1，0 表示上下文存在, 但是可以（也很可能）被忽略；1 表示这个追踪需要采样并发送到后端。
+  const sample = 1;
+  // 追踪ID（Trace Id），是 BASE64 编码的字符串，其内容是由 . 分割的三个 long 类型值, 表示此追踪的唯一标识。
+  const traceIdStr = String(encode(traceId));
+  // 父追踪片段ID（Parent trace segment Id），是 BASE64 编码的字符串，其内容是字符串且全局唯一。
+  const segmentId = String(encode(traceSegmentId));
+  // 父跨度ID（Parent span Id），是一个从 0 开始的整数，这个跨度ID指向父追踪片段（segment）中的父跨度（span）。
+  const spanId = 1;
+  // 父服务名称（Parent service），是 BASE64 编码的字符串，其内容是一个长度小于或等于50个UTF-8编码的字符串。
+  const service = String(encode(appId));
+  // 父服务实例标识（Parent service instance），是 BASE64 编码的字符串，其内容是一个长度小于或等于50个UTF-8编码的字符串。
+  const instance = String(encode(appVersion));
+  // 父服务的端点（Parent endpoint），是 BASE64 编码的字符串，其内容是父追踪片段（segment）中第一个入口跨度（span）的操作名，由长度小于或等于50个UTF-8编码的字符组成。
+  const endpoint = String(encode(pagePath));
+  // 本请求的目标地址（Peer），是 BASE64 编码的字符串，其内容是客户端用于访问目标服务的网络地址（不一定是 IP + 端口）。
+  const peer = String(encode(herf));
+  return `${sample}-${traceIdStr}-${segmentId}-${spanId}-${service}-${instance}-${endpoint}-${peer}`;
+}
