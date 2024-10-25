@@ -738,5 +738,5 @@ let y;
 const ft = (e) => e.appId ? (y && y.appId === e.appId || (y = Y.init(e), e.debug && console.log("instance: ", y)), y) : console.error(new Error("appId is required"));
 globalThis.$traceInit = ft;
 export {
-  ft as default
+  ft as init
 };
