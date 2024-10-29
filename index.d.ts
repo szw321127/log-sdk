@@ -1,12 +1,12 @@
 /// <reference path="./typings">
 
-declare global {
+export declare global {
   var $trace: IBaseTrace;
   var $traceInit: (options: TraceOptions) => void | IBaseTrace;
 }
 
 // 一份错误信息的类型集合
-declare type TraceTypeData =
+export type TraceTypeData =
   | TraceDataFetch
   | TractDataCodeError
   | TraceDataPromise
@@ -15,13 +15,13 @@ declare type TraceTypeData =
   | TraceDataPageView;
 
 // 操作行为日志集合
-declare type TraceBreadcrumbs = ITraceAction[];
+export type TraceBreadcrumbs = ITraceAction[];
 
 // 性能
-declare type TracePerfs = ITracePerf[];
+export type TracePerfs = ITracePerf[];
 
 // 完整日志类型
-declare interface TraceData extends IBaseTraceInfo {
+export interface TraceData extends IBaseTraceInfo {
   // 记录错误信息
   data?: TraceTypeData;
   // 记录操作行为
