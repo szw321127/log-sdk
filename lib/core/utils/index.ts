@@ -12,6 +12,7 @@ import {
   TraceClientTypes,
   BrowserType,
 } from "@/core";
+import { IBaseTrace } from "index";
 
 /**
  * 根据HTTP状态码获取跟踪数据的严重级别

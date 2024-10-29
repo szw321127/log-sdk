@@ -5,7 +5,8 @@ let instance: IBaseTrace;
 
 export const init = (options: TraceOptions) => {
   if (!options.appId) {
-    return console.error(new Error("appId is required"));
+    console.error(new Error("appId is required"));
+    return;
   }
   if (instance && instance.appId === options.appId) {
     return instance;
