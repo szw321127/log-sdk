@@ -27,7 +27,7 @@ import {
   getBrowserType,
   getClientType,
 } from "@/core";
-import { IBaseTrace, TraceOptions } from "index";
+import { IBaseTrace, TraceBreadcrumbs, TraceData, TraceOptions, TraceTypeData } from "index";
 
 export class BaseTrace implements IBaseTrace {
   // 上报间隔

@@ -1,3 +1,5 @@
+/// <reference path="./typings">
+
 export declare global {
   var $trace: IBaseTrace;
   var $traceInit: (options: TraceOptions) => void | IBaseTrace;
@@ -30,7 +32,7 @@ export interface TraceData extends IBaseTraceInfo {
 
 export interface IBaseTrace {
   // 等待上报数据队列
-  queue: number[];
+  queue: TraceData[];
   // 浏览器信息
   userAgent: string;
   // 浏览器类型
