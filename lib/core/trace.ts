@@ -295,6 +295,9 @@ export class BaseTrace implements IBaseTrace {
   public setUserInfo(userInfo: UserInfo) {
     this.userInfo = userInfo;
   }
+  public clearUserInfo() {
+    this.userInfo = {};
+  }
   public onGlobalError(callback?: (e: Event) => {}) {
     window.addEventListener("error", (e) => {
       callback?.(e);

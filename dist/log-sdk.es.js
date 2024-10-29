@@ -616,6 +616,9 @@ class Y {
   setUserInfo(t) {
     this.userInfo = t;
   }
+  clearUserInfo() {
+    this.userInfo = {};
+  }
   onGlobalError(t) {
     window.addEventListener("error", (n) => {
       t == null || t(n), this.saveError(n);
