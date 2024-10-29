@@ -2,6 +2,13 @@
  * 帆布指纹识别技术。它是一种利用帆布纹理特征进行身份验证的方法。
  * 具体实现的思路，就是利用 HTML5 的画布的 Canvas 特性，通过 Canvas 生成的图片，然后转换成哈希码，从而形成用户指纹。
  */
+type FingerprintOptions = {
+  font?: string;
+  reactStyle?: string | CanvasGradient | CanvasPattern;
+  contentStyle?: string | CanvasGradient | CanvasPattern;
+  textBaseline?: CanvasTextBaseline;
+  content?: string;
+};
 export function getFingerprintId(content: string, options?: FingerprintOptions): string | undefined;
 export function getFingerprintId(options: FingerprintOptions): string | undefined;
 export function getFingerprintId(...args: any[]): string | undefined {

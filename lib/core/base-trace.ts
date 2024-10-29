@@ -27,7 +27,7 @@ import {
   getBrowserType,
   getClientType,
 } from "@/core";
-import { IBaseTrace, TraceBreadcrumbs, TraceData, TraceOptions, TraceTypeData } from "index";
+import { IBaseTrace, TracePerf, TraceAction, TraceBreadcrumbs, TraceData, TraceOptions, TraceTypeData, TraceDataResource, TraceDataLog } from "index";
 
 export class BaseTrace implements IBaseTrace {
   // 上报间隔
@@ -52,7 +52,7 @@ export class BaseTrace implements IBaseTrace {
   public debug: boolean = false;
 
   // 性能日志数据
-  private perfData: ITracePerf = {
+  private perfData: TracePerf = {
     id: "",
   };
 
@@ -97,7 +97,7 @@ export class BaseTrace implements IBaseTrace {
     window.addEventListener("click", (e) => {
       const target = e.target as HTMLElement;
       const innerHTML = target.innerHTML;
-      const bc: ITraceAction = {
+      const bc: TraceAction = {
         name: "click",
         level: TraceDataSeverity.Normal,
         type: BreadcrumbTypes.CLICK,
@@ -163,7 +163,7 @@ export class BaseTrace implements IBaseTrace {
     const target = event.target || event.srcElement;
     const isResTarget = isResourceTarget(target as HTMLElement);
     let traceData: TraceTypeData;
-    let breadcrumbData: ITraceAction;
+    let breadcrumbData: TraceAction;
     if (!isResTarget) {
       traceData = {
         dataId: -1,
@@ -208,14 +208,14 @@ export class BaseTrace implements IBaseTrace {
     this.breadcrumb.push(breadcrumbData);
     this.queue.push(this.setTraceData(traceData));
   }
-  public saveBreadcrumb(data: ITraceAction) {
+  public saveBreadcrumb(data: TraceAction) {
     this.breadcrumb.push(data);
     if (this.breadcrumb.length > this.maxBreadcrumb) {
       this.breadcrumb.shift();
     }
   }
 
-  public setTraceData(data: TraceTypeData | ITracePerf) {
+  public setTraceData(data: TraceTypeData | TracePerf) {
     let type = TraceTypes.CONSOLE;
     let level = TraceLevelType.debug;
     let _data;
@@ -225,10 +225,10 @@ export class BaseTrace implements IBaseTrace {
       level = getTraceDataLevel((data as TraceTypeData).level);
       _data = data as TraceTypeData;
     }
-    if (!!(data as ITracePerf).id) {
+    if (!!(data as TracePerf).id) {
       type = TraceTypes.PERF;
-      level = getPerfLevel(data as ITracePerf);
-      perf = data as ITracePerf;
+      level = getPerfLevel(data as TracePerf);
+      perf = data as TracePerf;
     }
     const traceData: TraceData = {
       type,
@@ -250,7 +250,7 @@ export class BaseTrace implements IBaseTrace {
     this.debug && console.log("[setTraceData]traceData: ", traceData);
     return traceData;
   }
-  public send(data: TraceTypeData | ITracePerf) {
+  public send(data: TraceTypeData | TracePerf) {
     const traceData = this.setTraceData(data);
     sendByImg(this.dsn, traceData);
   }

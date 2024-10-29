@@ -1,4 +1,4 @@
-declare type OnFetchError = {
+export type OnFetchError = {
   url: string;
   status: number;
   statusText: string;
@@ -7,13 +7,13 @@ declare type OnFetchError = {
   elapsedTime: number;
 };
 
-declare type OnBeforeOptions = {
+export type OnBeforeOptions = {
   url: string;
   method: string;
   options?: RequestInit | string;
 };
 
-declare type InterceptFetchType = {
+export type InterceptFetchType = {
   appId: string;
   pagePath: string;
   onBefore: (data: OnBeforeOptions) => void;
