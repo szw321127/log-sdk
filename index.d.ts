@@ -349,8 +349,6 @@ export interface TraceData extends IBaseTraceInfo {
 /** 以下是 sdk 使用类型 */
 
 export interface IBaseTrace {
-  // 等待上报数据队列
-  queue: TraceData[];
   // 浏览器信息
   userAgent: string;
   // 浏览器类型
@@ -369,12 +367,20 @@ export interface IBaseTrace {
   breadcrumb: TraceBreadcrumbs;
   // 最大存储用户行为
   maxBreadcrumb: number;
-  onGlobalError(): void;
-  onGlobalClick(): void;
-  saveError(event: ErrorEvent): void;
+  // 待发送日志队列
+  readonly traceQueue: TraceData[];
+
+  onGlobalError(callback?: (e: Event) => {}): void;
+  onGlobalClick(callback?: (bc: TraceAction) => {}): void;
   saveBreadcrumb(data: TraceAction): void;
+  saveError(data: ErrorEvent): void;
   setTraceData(data: TraceTypeData | TracePerf): TraceData;
-  send(data: TraceTypeData | TracePerf): void;
+  // 添加日志到队列
+  pushTraceQueue(data: TraceTypeData | TracePerf): void;
+  // 清空队列
+  clearQueue(): void;
+  // 发送日志
+  send(data: TraceTypeData | TracePerf): Promise<void>;
   // 日志打印
   log(log: TraceDataLog): void;
   // 普通日志
@@ -387,7 +393,7 @@ export interface IBaseTrace {
 
 export type TraceOptions = {
   perfOnSend?: () => void;
-  perfBeforeSend?: () => void;
+  perfBeforeSend?: (data?: TracePerf) => void;
   debug?: boolean;
   dsn: string;
   appId: string;

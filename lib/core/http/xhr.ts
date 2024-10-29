@@ -1,5 +1,4 @@
-import { getSw8 } from "@/core";
-import { InterceptFetchType } from "./interface";
+import { getSw8, InterceptFetchType } from "@/core";
 
 type Options = Omit<InterceptFetchType, "pagePath" | "appId"> & {
   method?: string;

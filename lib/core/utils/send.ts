@@ -1,19 +1,24 @@
 import { encode } from "js-base64";
 import { safeStringify } from "@/core";
+import { TraceData } from "index";
 
 export function sendByImg(url: string, data: TraceData) {
-  const spliceStr = url.indexOf("?") === -1 ? "?" : "&";
-  const imageUrl = `${url}${spliceStr}data=${encode(safeStringify(data))}`;
-  let img: HTMLImageElement | null = new Image();
-  img.src = imageUrl;
-  img.onload = function () {
-    console.log("Tracking data sent successfully!");
-    img = null;
-  };
-  img.onerror = function () {
-    console.error("Failed to send tracking data.");
-    img = null;
-  };
+  return new Promise<void>((reslove, reject) => {
+    const spliceStr = url.indexOf("?") === -1 ? "?" : "&";
+    const imageUrl = `${url}${spliceStr}data=${encode(safeStringify(data))}`;
+    let img: HTMLImageElement | null = new Image();
+    img.src = imageUrl;
+    img.onload = function () {
+      console.log("Tracking data sent successfully!");
+      reslove();
+      img = null;
+    };
+    img.onerror = function (e: string | Event) {
+      console.error("Failed to send tracking data.");
+      reject(e);
+      img = null;
+    };
+  });
 }
 
 export function sendBeacon(url: string, data: TraceData) {
@@ -22,15 +27,24 @@ export function sendBeacon(url: string, data: TraceData) {
 }
 
 export function sendByXHR(url: string, data: TraceData) {
-  const xhr = new XMLHttpRequest();
-  xhr.open("post", url);
-  xhr.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
-  xhr.withCredentials = true;
-  xhr.send(safeStringify(data));
+  return new Promise<void>((reslove, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("post", url);
+    xhr.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
+    xhr.withCredentials = true;
+    xhr.send(safeStringify(data));
+    xhr.addEventListener("load", (e: ProgressEvent) => {
+      const res = e.target as XMLHttpRequest;
+      if (!(res.status >= 200 && res.status < 300)) {
+        return reject(e);
+      }
+      reslove();
+    });
+  });
 }
 
 export function sendByFetch(url: string, data: TraceData) {
-  fetch(url, {
+  return fetch(url, {
     method: "POST",
     body: JSON.stringify(data),
     headers: { "Content-Type": "application/json;charset=UTF-8" },

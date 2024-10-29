@@ -11,8 +11,10 @@ import {
   TracePerfRating,
   TraceClientTypes,
   BrowserType,
+  OnBeforeOptions,
+  OnFetchError,
 } from "@/core";
-import { IBaseTrace } from "index";
+import { IBaseTrace, ITraceBaseData, TraceDataFetch, TracePerf } from "index";
 
 /**
  * 根据HTTP状态码获取跟踪数据的严重级别
@@ -162,7 +164,7 @@ export function getTraceDataType(type: TraceDataTypes) {
  * @param data 性能数据对象
  * @returns 性能级别枚举值
  */
-export function getPerfLevel(data: ITracePerf): TraceLevelType {
+export function getPerfLevel(data: TracePerf): TraceLevelType {
   let level = TraceLevelType.info;
   if (
     data.LCPRating === TracePerfRating.POOR ||
@@ -240,7 +242,7 @@ export function initNetworkInterceptor(instance: IBaseTrace, target: "fetch" | "
         elapsedTime: message.elapsedTime,
         httpType: target,
       };
-      instance.queue.push(instance.setTraceData(errorData));
+      instance.pushTraceQueue(errorData);
     },
     onBefore: (props: OnBeforeOptions) => {
       instance.saveBreadcrumb({

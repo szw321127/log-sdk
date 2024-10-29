@@ -1,5 +1,4 @@
-import { getSw8, getTimestamp } from "@/core";
-import { InterceptFetchType } from "./interface";
+import { getSw8, getTimestamp, InterceptFetchType } from "@/core";
 const { fetch: originFetch } = globalThis;
 
 // 拦截fetch
