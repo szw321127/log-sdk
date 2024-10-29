@@ -362,11 +362,11 @@ export interface IBaseTrace {
   // 页面ID
   pageId: string;
   // 应用ID
-  appId: string = "";
+  appId: string;
   // 是否开启debug
   debug: boolean;
   // 记录用户行为
-  breadcrumb: TraceBreadcrumbs = [];
+  breadcrumb: TraceBreadcrumbs;
   // 最大存储用户行为
   maxBreadcrumb: number;
   onGlobalError(): void;
