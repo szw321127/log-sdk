@@ -379,6 +379,8 @@ export interface IBaseTrace {
   pushTraceQueue(data: TraceTypeData | TracePerf): void;
   // 清空队列
   clearQueue(): void;
+  // 配置用户信息
+  setUserInfo(data: Omit<IBaseUserTrace, "fpId">): void;
   // 发送日志
   send(data: TraceTypeData | TracePerf): Promise<void>;
   // 日志打印
