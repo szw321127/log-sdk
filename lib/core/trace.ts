@@ -310,9 +310,11 @@ export class Trace extends BaseTrace implements IBaseTrace {
     if (this.timerId) {
       return;
     }
+    this.debug && console.log("[send queue start]");
     this.timerId = setInterval(() => {
       const data = this.queue.shift();
       if (!data) {
+        this.debug && console.log("[send queue end]");
         // @ts-ignore
         clearInterval(this.timerId);
         this.timerId = undefined;

@@ -100,12 +100,12 @@ var J, O, D, de, V, fe = -1, x = function(e) {
   e.forEach(function(t) {
     t.interactionId && (K = Math.min(K, t.interactionId), $ = Math.max($, t.interactionId), pe = $ ? ($ - K) / 7 + 1 : 0);
   });
-}, me = function() {
+}, ge = function() {
   return J ? pe : performance.interactionCount || 0;
 }, Le = function() {
   "interactionCount" in performance || J || (J = S("event", Ne, { type: "event", buffered: !0, durationThreshold: 0 }));
-}, b = [], _ = /* @__PURE__ */ new Map(), ge = 0, Pe = function() {
-  var e = Math.min(b.length - 1, Math.floor((me() - ge) / 50));
+}, b = [], _ = /* @__PURE__ */ new Map(), me = 0, Pe = function() {
+  var e = Math.min(b.length - 1, Math.floor((ge() - me) / 50));
   return b[e];
 }, Se = [], Ae = function(e) {
   if (Se.forEach(function(i) {
@@ -142,7 +142,7 @@ var J, O, D, de, V, fe = -1, x = function(e) {
     r = R(e, i, re, t.reportAllChanges), s && (s.observe({ type: "first-input", buffered: !0 }), F(function() {
       a(s.takeRecords()), r(!0);
     }), x(function() {
-      ge = me(), b.length = 0, _.clear(), i = E("INP"), r = R(e, i, re, t.reportAllChanges);
+      me = ge(), b.length = 0, _.clear(), i = E("INP"), r = R(e, i, re, t.reportAllChanges);
     }));
   }));
 }, ie = [2500, 4e3], G = {}, Ue = function(e, t) {
@@ -314,20 +314,20 @@ function et(e) {
     case c.UNKNOWN_FUNCTION:
     case c.REACT:
     case c.VUE:
-      return g.CODE_ERROR;
+      return m.CODE_ERROR;
     case c.PROMISE:
-      return g.UNHANDLEDREJECTION;
+      return m.UNHANDLEDREJECTION;
     case c.HTTP:
-      return g.FETCH;
+      return m.FETCH;
     case c.PERF:
     case c.LOG:
-      return g.CONSOLE;
+      return m.CONSOLE;
     case c.RESOURCE:
-      return g.RESOURCE;
+      return m.RESOURCE;
     case c.ROUTE:
-      return g.ROUTE;
+      return m.ROUTE;
     default:
-      return g.CUSTOMER;
+      return m.CUSTOMER;
   }
 }
 function tt(e) {
@@ -335,21 +335,21 @@ function tt(e) {
     case c.JAVASCRIPT:
     case c.UNKNOWN:
     case c.UNKNOWN_FUNCTION:
-      return m.Exception;
+      return g.Exception;
     case c.REACT:
     case c.VUE:
-      return m.Lifecycle;
+      return g.Lifecycle;
     case c.PROMISE:
-      return m.Exception;
+      return g.Exception;
     case c.HTTP:
-      return m.Http;
+      return g.Http;
     case c.PERF:
     case c.LOG:
-      return m.Debug;
+      return g.Debug;
     case c.RESOURCE:
-      return m.Http;
+      return g.Http;
     case c.ROUTE:
-      return m.Lifecycle;
+      return g.Lifecycle;
   }
 }
 function nt(e) {
@@ -421,8 +421,8 @@ function le(e, t) {
       e.saveBreadcrumb({
         name: t,
         level: d.Normal,
-        type: g.FETCH,
-        category: m.Http,
+        type: m.FETCH,
+        category: g.Http,
         message: n.url,
         time: h(),
         request: {
@@ -436,8 +436,8 @@ function le(e, t) {
       e.saveBreadcrumb({
         name: t,
         level: d.Normal,
-        type: g.FETCH,
-        category: m.Http,
+        type: m.FETCH,
+        category: g.Http,
         message: n.status + " " + n.statusText,
         time: h(),
         response: {
@@ -540,8 +540,8 @@ class ut {
         stack: t.error.stack
       }, a = {
         name: t.error.name,
-        type: g.CODE_ERROR,
-        category: m.Exception,
+        type: m.CODE_ERROR,
+        category: g.Exception,
         level: d.Error,
         message: t.message,
         stack: t.error.stack,
@@ -558,8 +558,8 @@ class ut {
         type: c.RESOURCE
       }, a = {
         name: i.name,
-        type: g.RESOURCE,
-        category: m.Exception,
+        type: m.RESOURCE,
+        category: g.Exception,
         level: d.Warning,
         message: t.message,
         time: h()
@@ -634,10 +634,10 @@ class z extends ut {
     }), r;
   }
   runSendAsync() {
-    this.timerId || (this.timerId = setInterval(() => {
+    this.timerId || (this.debug && console.log("[send queue start]"), this.timerId = setInterval(() => {
       const t = this.queue.shift();
       if (!t) {
-        clearInterval(this.timerId), this.timerId = void 0;
+        this.debug && console.log("[send queue end]"), clearInterval(this.timerId), this.timerId = void 0;
         return;
       }
       this.debug && console.log("[queue]: ", this.queue), Ie(this.dsn, t), this.debug && console.log("[data]: ", t);
@@ -665,8 +665,8 @@ class z extends ut {
       const s = {
         name: "click",
         level: d.Normal,
-        type: g.CLICK,
-        category: m.User,
+        type: m.CLICK,
+        category: g.User,
         message: a,
         time: h()
       };
@@ -796,7 +796,7 @@ const ft = ({ appId: e, pagePath: t, onError: n, onBefore: r, onAfter: i }) => {
     this.body = o, s.call(this, o);
   }, XMLHttpRequest;
 };
-var I = /* @__PURE__ */ ((e) => (e.PAGE_VIEW = "PageView", e.EVENT = "EVENT", e.PERF = "Performance", e.RESOURCE = "Resource", e.ACTION = "Action", e.FETCH = "Fetch", e.CODE_ERROR = "CodeError", e.CONSOLE = "Console", e.CUSTOMER = "Customer", e))(I || {}), N = /* @__PURE__ */ ((e) => (e.MOBILE = "mobile", e.PC = "pc", e.WEBVIEW = "webview", e.MINI_PROGRAM = "miniProgram", e.UNKNOWN = "unknown", e))(N || {}), C = /* @__PURE__ */ ((e) => (e.error = "error", e.warn = "warn", e.info = "info", e.debug = "debug", e))(C || {}), U = /* @__PURE__ */ ((e) => (e.ANDROID_H5 = "android", e.IOS_H5 = "ios", e.PC_H5 = "pc", e.BROWSER_H5 = "browser", e))(U || {}), m = /* @__PURE__ */ ((e) => (e.Http = "http", e.User = "user", e.Debug = "debug", e.Exception = "exception", e.Lifecycle = "lifecycle", e))(m || {}), g = /* @__PURE__ */ ((e) => (e.ROUTE = "Route", e.CLICK = "UI.Click", e.CONSOLE = "Console", e.FETCH = "Fetch", e.UNHANDLEDREJECTION = "Unhandledrejection", e.RESOURCE = "Resource", e.CODE_ERROR = "Code Error", e.CUSTOMER = "Customer", e))(g || {}), d = /* @__PURE__ */ ((e) => (e.Else = "else", e.Error = "error", e.Warning = "warning", e.Info = "info", e.Debug = "debug", e.Low = "low", e.Normal = "normal", e.High = "high", e.Critical = "critical", e))(d || {}), c = /* @__PURE__ */ ((e) => (e.UNKNOWN = "UNKNOWN", e.UNKNOWN_FUNCTION = "UNKNOWN_FUNCTION", e.JAVASCRIPT = "JAVASCRIPT", e.LOG = "LOG", e.HTTP = "HTTP", e.RESOURCE = "RESOURCE", e.PROMISE = "PROMISE", e.ROUTE = "ROUTE", e.PERF = "PERF", e.VUE = "VUE", e.REACT = "REACT", e))(c || {}), p = /* @__PURE__ */ ((e) => (e.GOOD = "good", e.NEEDS_IMPROVEMENT = "needs improvement", e.POOR = "poor", e))(p || {});
+var I = /* @__PURE__ */ ((e) => (e.PAGE_VIEW = "PageView", e.EVENT = "EVENT", e.PERF = "Performance", e.RESOURCE = "Resource", e.ACTION = "Action", e.FETCH = "Fetch", e.CODE_ERROR = "CodeError", e.CONSOLE = "Console", e.CUSTOMER = "Customer", e))(I || {}), N = /* @__PURE__ */ ((e) => (e.MOBILE = "mobile", e.PC = "pc", e.WEBVIEW = "webview", e.MINI_PROGRAM = "miniProgram", e.UNKNOWN = "unknown", e))(N || {}), C = /* @__PURE__ */ ((e) => (e.error = "error", e.warn = "warn", e.info = "info", e.debug = "debug", e))(C || {}), U = /* @__PURE__ */ ((e) => (e.ANDROID_H5 = "android", e.IOS_H5 = "ios", e.PC_H5 = "pc", e.BROWSER_H5 = "browser", e))(U || {}), g = /* @__PURE__ */ ((e) => (e.Http = "http", e.User = "user", e.Debug = "debug", e.Exception = "exception", e.Lifecycle = "lifecycle", e))(g || {}), m = /* @__PURE__ */ ((e) => (e.ROUTE = "Route", e.CLICK = "UI.Click", e.CONSOLE = "Console", e.FETCH = "Fetch", e.UNHANDLEDREJECTION = "Unhandledrejection", e.RESOURCE = "Resource", e.CODE_ERROR = "Code Error", e.CUSTOMER = "Customer", e))(m || {}), d = /* @__PURE__ */ ((e) => (e.Else = "else", e.Error = "error", e.Warning = "warning", e.Info = "info", e.Debug = "debug", e.Low = "low", e.Normal = "normal", e.High = "high", e.Critical = "critical", e))(d || {}), c = /* @__PURE__ */ ((e) => (e.UNKNOWN = "UNKNOWN", e.UNKNOWN_FUNCTION = "UNKNOWN_FUNCTION", e.JAVASCRIPT = "JAVASCRIPT", e.LOG = "LOG", e.HTTP = "HTTP", e.RESOURCE = "RESOURCE", e.PROMISE = "PROMISE", e.ROUTE = "ROUTE", e.PERF = "PERF", e.VUE = "VUE", e.REACT = "REACT", e))(c || {}), p = /* @__PURE__ */ ((e) => (e.GOOD = "good", e.NEEDS_IMPROVEMENT = "needs improvement", e.POOR = "poor", e))(p || {});
 let y;
 const ht = (e) => {
   if (!e.appId) {
