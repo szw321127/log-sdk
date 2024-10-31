@@ -344,7 +344,7 @@ export class Trace extends BaseTrace implements IBaseTrace {
       while (target.nodeName !== "BODY") {
         if (target.id) {
           paths.push(`#${target.id}`);
-        } else if (target.classList.length) {
+        } else if (target.classList?.length) {
           paths.push(`.${Array.from(target.classList).join(".")}`);
         } else {
           paths.push(target.nodeName);

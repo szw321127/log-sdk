@@ -655,13 +655,14 @@ class z extends ut {
   // 捕获全局点击
   onGlobalClick(t) {
     window.addEventListener("mousedown", (n) => {
+      var o;
       let r = n.target, i = [];
       for (; r.nodeName !== "BODY"; )
-        r.id ? i.push(`#${r.id}`) : r.classList.length ? i.push(`.${Array.from(r.classList).join(".")}`) : i.push(r.nodeName), r = r.parentNode;
+        r.id ? i.push(`#${r.id}`) : (o = r.classList) != null && o.length ? i.push(`.${Array.from(r.classList).join(".")}`) : i.push(r.nodeName), r = r.parentNode;
       i.push("body");
       let a = "";
-      for (let o = i.length - 1; o >= 0; o--)
-        a += i[o] + (o > 0 ? ">" : "");
+      for (let u = i.length - 1; u >= 0; u--)
+        a += i[u] + (u > 0 ? ">" : "");
       const s = {
         name: "click",
         level: d.Normal,
