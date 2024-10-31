@@ -42,13 +42,23 @@ import {
 
 type UserInfo = Omit<IBaseUserTrace, "fpId">;
 
-class BaseTrace {
+export class Trace implements IBaseTrace {
+  // 上报间隔
+  private sendTimer: number = 1000;
+  // 上报定时器
+  private timerId: unknown;
+  // 性能日志数据
+  private perfData: TracePerf = {
+    id: "",
+  };
   // 日志上报后端API
-  protected dsn: string = "";
+  private dsn: string = "";
   // 等待上报数据队列
-  protected queue: TraceData[] = [];
+  private queue: TraceData[] = [];
   // 资源数据
-  protected resources: TraceDataResource[] = [];
+  private resources: TraceDataResource[] = [];
+  // 用户信息
+  private userInfo: UserInfo = {};
   // 是否开启debug
   public debug: boolean = false;
   // 记录用户行为
@@ -61,8 +71,6 @@ class BaseTrace {
   public clientType = getClientType();
   // fingerprintId
   public fpId: string | undefined = "";
-  // 用户信息
-  private userInfo: UserInfo = {};
   // 应用ID
   public appId: string = "";
   // 页面ID
@@ -74,13 +82,30 @@ class BaseTrace {
     return this.queue;
   }
 
-  protected constructor(options: TraceOptions) {
+  // 性能观察者
+  public observer: PerformanceObserver;
+
+  private constructor(options: TraceOptions) {
     this.debug = !!options.debug;
     this.maxBreadcrumbs = options.maxBreadcrumbs || 10;
     this.pageId = uuid();
     this.dsn = options.dsn || globalThis.location.origin;
     this.appId = options.appId;
     this.fpId = getFingerprintId("TraceCourse");
+    this.perfData = {
+      id: generateUniqueId(),
+    };
+    // 忽略其它业务逻辑
+    this.observer = new PerformanceObserver((list) => {
+      list.getEntries().forEach((entry) => {
+        this.debug && console.debug(`name    : ${entry.name}`);
+        this.debug && console.debug(`type    : ${entry.entryType}`);
+        this.debug && console.debug(`duration: ${entry.duration}`);
+        if (entry.entryType === "resource") {
+          this.handleObserverResource(entry as PerformanceResourceTiming);
+        }
+      });
+    });
   }
   // 日志打印
   public log(log: TraceDataLog) {
@@ -204,43 +229,8 @@ class BaseTrace {
   public clearUserInfo() {
     this.userInfo = {};
   }
-  public pushTraceQueue(data: TraceTypeData | TracePerf) {
-    this.queue.push(this.setTraceData(data));
-  }
   public clearQueue(): void {
     this.queue = [];
-  }
-}
-
-export class Trace extends BaseTrace implements IBaseTrace {
-  // 上报间隔
-  private sendTimer: number = 1000;
-  // 上报定时器
-  private timerId: unknown;
-  // 性能日志数据
-  private perfData: TracePerf = {
-    id: "",
-  };
-
-  // 性能观察者
-  public observer: PerformanceObserver;
-
-  private constructor(options: TraceOptions) {
-    super(options);
-    this.perfData = {
-      id: generateUniqueId(),
-    };
-    // 忽略其它业务逻辑
-    this.observer = new PerformanceObserver((list) => {
-      list.getEntries().forEach((entry) => {
-        this.debug && console.debug(`name    : ${entry.name}`);
-        this.debug && console.debug(`type    : ${entry.entryType}`);
-        this.debug && console.debug(`duration: ${entry.duration}`);
-        if (entry.entryType === "resource") {
-          this.handleObserverResource(entry as PerformanceResourceTiming);
-        }
-      });
-    });
   }
   private handleObserverResource(entry: PerformanceResourceTiming) {
     let level = TraceDataSeverity.Info;

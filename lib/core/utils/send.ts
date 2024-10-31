@@ -5,7 +5,8 @@ import { TraceData } from "index";
 export function sendByImg(url: string, data: TraceData) {
   return new Promise<void>((reslove, reject) => {
     const spliceStr = url.indexOf("?") === -1 ? "?" : "&";
-    const imageUrl = `${url}${spliceStr}data=${encode(safeStringify(data))}`;
+    const base64 = encode(safeStringify(data));
+    const imageUrl = `${url}${spliceStr}data=${encodeURIComponent(base64)}`;
     let img: HTMLImageElement | null = new Image();
     img.src = imageUrl;
     img.onload = function () {
