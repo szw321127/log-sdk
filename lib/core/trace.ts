@@ -341,8 +341,7 @@ export class Trace extends BaseTrace implements IBaseTrace {
     window.addEventListener("mousedown", (e) => {
       let target = e.target as HTMLElement;
       let paths: string[] = [];
-      console.dir(target);
-      while (target.nodeName !== "BODY") {
+      while (target.nodeName !== "HTML") {
         if (target.id) {
           paths.push(`#${target.id}`);
         } else if (target.classList?.length) {
@@ -352,7 +351,6 @@ export class Trace extends BaseTrace implements IBaseTrace {
         }
         target = target.parentNode as HTMLElement;
       }
-      paths.push("body");
       let pathStr = "";
       for (let i = paths.length - 1; i >= 0; i--) {
         pathStr += paths[i] + (i > 0 ? ">" : "");

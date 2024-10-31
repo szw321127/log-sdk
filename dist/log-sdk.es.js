@@ -1,4 +1,4 @@
-var J, O, D, de, V, fe = -1, x = function(e) {
+var J, T, M, de, V, fe = -1, x = function(e) {
   addEventListener("pageshow", function(t) {
     t.persisted && (fe = t.timeStamp, e(t));
   }, !0);
@@ -36,7 +36,7 @@ var J, O, D, de, V, fe = -1, x = function(e) {
       return e();
     });
   });
-}, F = function(e) {
+}, D = function(e) {
   document.addEventListener("visibilitychange", function() {
     document.visibilityState === "hidden" && e();
   });
@@ -61,12 +61,12 @@ var J, O, D, de, V, fe = -1, x = function(e) {
   })), { get firstHiddenTime() {
     return L;
   } };
-}, M = function(e) {
+}, F = function(e) {
   document.prerendering ? addEventListener("prerenderingchange", function() {
     return e();
   }, !0) : e();
 }, te = [1800, 3e3], he = function(e, t) {
-  t = t || {}, M(function() {
+  t = t || {}, F(function() {
     var n, r = X(), i = E("FCP"), a = S("paint", function(s) {
       s.forEach(function(o) {
         o.name === "first-contentful-paint" && (a.disconnect(), o.startTime < r.firstHiddenTime && (i.value = Math.max(o.startTime - k(), 0), i.entries.push(o), n(!0)));
@@ -78,7 +78,7 @@ var J, O, D, de, V, fe = -1, x = function(e) {
       });
     }));
   });
-}, ne = [0.1, 0.25], ye = function(e, t) {
+}, ne = [0.1, 0.25], Ne = function(e, t) {
   t = t || {}, he(B(function() {
     var n, r = E("CLS", 0), i = 0, a = [], s = function(u) {
       u.forEach(function(f) {
@@ -88,7 +88,7 @@ var J, O, D, de, V, fe = -1, x = function(e) {
         }
       }), i > r.value && (r.value = i, r.entries = a, n());
     }, o = S("layout-shift", s);
-    o && (n = R(e, r, ne, t.reportAllChanges), F(function() {
+    o && (n = R(e, r, ne, t.reportAllChanges), D(function() {
       s(o.takeRecords()), n(!0);
     }), x(function() {
       i = 0, r = E("CLS", 0), n = R(e, r, ne, t.reportAllChanges), j(function() {
@@ -96,14 +96,14 @@ var J, O, D, de, V, fe = -1, x = function(e) {
       });
     }), setTimeout(n, 0));
   }));
-}, pe = 0, K = 1 / 0, $ = 0, Ne = function(e) {
+}, pe = 0, K = 1 / 0, $ = 0, ye = function(e) {
   e.forEach(function(t) {
     t.interactionId && (K = Math.min(K, t.interactionId), $ = Math.max($, t.interactionId), pe = $ ? ($ - K) / 7 + 1 : 0);
   });
 }, ge = function() {
   return J ? pe : performance.interactionCount || 0;
 }, Le = function() {
-  "interactionCount" in performance || J || (J = S("event", Ne, { type: "event", buffered: !0, durationThreshold: 0 }));
+  "interactionCount" in performance || J || (J = S("event", ye, { type: "event", buffered: !0, durationThreshold: 0 }));
 }, b = [], _ = /* @__PURE__ */ new Map(), me = 0, Pe = function() {
   var e = Math.min(b.length - 1, Math.floor((ge() - me) / 50));
   return b[e];
@@ -127,9 +127,9 @@ var J, O, D, de, V, fe = -1, x = function(e) {
   }
 }, Ee = function(e) {
   var t = self.requestIdleCallback || self.setTimeout, n = -1;
-  return e = B(e), document.visibilityState === "hidden" ? e() : (n = t(e), F(e)), n;
+  return e = B(e), document.visibilityState === "hidden" ? e() : (n = t(e), D(e)), n;
 }, re = [200, 500], we = function(e, t) {
-  "PerformanceEventTiming" in self && "interactionId" in PerformanceEventTiming.prototype && (t = t || {}, M(function() {
+  "PerformanceEventTiming" in self && "interactionId" in PerformanceEventTiming.prototype && (t = t || {}, F(function() {
     var n;
     Le();
     var r, i = E("INP"), a = function(o) {
@@ -139,14 +139,14 @@ var J, O, D, de, V, fe = -1, x = function(e) {
         u && u.latency !== i.value && (i.value = u.latency, i.entries = u.entries, r());
       });
     }, s = S("event", a, { durationThreshold: (n = t.durationThreshold) !== null && n !== void 0 ? n : 40 });
-    r = R(e, i, re, t.reportAllChanges), s && (s.observe({ type: "first-input", buffered: !0 }), F(function() {
+    r = R(e, i, re, t.reportAllChanges), s && (s.observe({ type: "first-input", buffered: !0 }), D(function() {
       a(s.takeRecords()), r(!0);
     }), x(function() {
       me = ge(), b.length = 0, _.clear(), i = E("INP"), r = R(e, i, re, t.reportAllChanges);
     }));
   }));
 }, ie = [2500, 4e3], G = {}, Ue = function(e, t) {
-  t = t || {}, M(function() {
+  t = t || {}, F(function() {
     var n, r = X(), i = E("LCP"), a = function(u) {
       t.reportAllChanges || (u = u.slice(-1)), u.forEach(function(f) {
         f.startTime < r.firstHiddenTime && (i.value = Math.max(f.startTime - k(), 0), i.entries = [f], n());
@@ -161,33 +161,33 @@ var J, O, D, de, V, fe = -1, x = function(e) {
         addEventListener(u, function() {
           return Ee(o);
         }, !0);
-      }), F(o), x(function(u) {
+      }), D(o), x(function(u) {
         i = E("LCP"), n = R(e, i, ie, t.reportAllChanges), j(function() {
           i.value = performance.now() - u.timeStamp, G[i.id] = !0, n(!0);
         });
       });
     }
   });
-}, oe = [800, 1800], De = function e(t) {
-  document.prerendering ? M(function() {
+}, oe = [800, 1800], Me = function e(t) {
+  document.prerendering ? F(function() {
     return e(t);
   }) : document.readyState !== "complete" ? addEventListener("load", function() {
     return e(t);
   }, !0) : setTimeout(t, 0);
-}, Fe = function(e, t) {
+}, De = function(e, t) {
   t = t || {};
   var n = E("TTFB"), r = R(e, n, oe, t.reportAllChanges);
-  De(function() {
+  Me(function() {
     var i = Q();
     i && (n.value = Math.max(i.responseStart - k(), 0), n.entries = [i], r(!0), x(function() {
       n = E("TTFB", 0), (r = R(e, n, oe, t.reportAllChanges))(!0);
     }));
   });
-}, A = { passive: !0, capture: !0 }, Me = /* @__PURE__ */ new Date(), se = function(e, t) {
-  O || (O = t, D = e, de = /* @__PURE__ */ new Date(), ve(removeEventListener), Re());
+}, A = { passive: !0, capture: !0 }, Fe = /* @__PURE__ */ new Date(), se = function(e, t) {
+  T || (T = t, M = e, de = /* @__PURE__ */ new Date(), ve(removeEventListener), Re());
 }, Re = function() {
-  if (D >= 0 && D < de - Me) {
-    var e = { entryType: "first-input", name: O.type, target: O.target, cancelable: O.cancelable, startTime: O.timeStamp, processingStart: O.timeStamp + D };
+  if (M >= 0 && M < de - Fe) {
+    var e = { entryType: "first-input", name: T.type, target: T.target, cancelable: T.cancelable, startTime: T.timeStamp, processingStart: T.timeStamp + M };
     V.forEach(function(t) {
       t(e);
     }), V = [];
@@ -211,17 +211,17 @@ var J, O, D, de, V, fe = -1, x = function(e) {
     return e(t, He, A);
   });
 }, ae = [100, 300], $e = function(e, t) {
-  t = t || {}, M(function() {
+  t = t || {}, F(function() {
     var n, r = X(), i = E("FID"), a = function(u) {
       u.startTime < r.firstHiddenTime && (i.value = u.processingStart - u.startTime, i.entries.push(u), n(!0));
     }, s = function(u) {
       u.forEach(a);
     }, o = S("first-input", s);
-    n = R(e, i, ae, t.reportAllChanges), o && (F(B(function() {
+    n = R(e, i, ae, t.reportAllChanges), o && (D(B(function() {
       s(o.takeRecords()), o.disconnect();
     })), x(function() {
       var u;
-      i = E("FID"), n = R(e, i, ae, t.reportAllChanges), V = [], D = -1, O = null, ve(addEventListener), u = a, V.push(u), Re();
+      i = E("FID"), n = R(e, i, ae, t.reportAllChanges), V = [], M = -1, T = null, ve(addEventListener), u = a, V.push(u), Re();
     }));
   });
 };
@@ -234,7 +234,7 @@ function We(e) {
   };
 }
 const qe = (e) => {
-  Ue(e), $e(e), ye(e), Fe(e), we(e), he(e);
+  Ue(e), $e(e), Ne(e), De(e), we(e), he(e);
 };
 function ke() {
   return `v1-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
@@ -254,7 +254,7 @@ const Ke = (e) => {
   for (let r = 0, i = e.length; r < i; r++)
     n = e.charCodeAt(r).toString(16), t += n.length < 2 ? "0" + n : n;
   return t;
-}, Y = typeof Buffer == "function";
+}, z = typeof Buffer == "function";
 typeof TextDecoder == "function" && new TextDecoder();
 const ue = typeof TextEncoder == "function" ? new TextEncoder() : void 0, Ge = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=", w = Array.prototype.slice.call(Ge);
 ((e) => {
@@ -272,7 +272,7 @@ const Je = (e) => e.replace(/=/g, "").replace(/[+\/]/g, (t) => t == "+" ? "-" : 
     t = n << 16 | r << 8 | i, a += w[t >> 18 & 63] + w[t >> 12 & 63] + w[t >> 6 & 63] + w[t & 63];
   }
   return s ? a.slice(0, s - 3) + "===".substring(s) : a;
-}, be = typeof btoa == "function" ? (e) => btoa(e) : Y ? (e) => Buffer.from(e, "binary").toString("base64") : Qe, je = Y ? (e) => Buffer.from(e).toString("base64") : (e) => {
+}, be = typeof btoa == "function" ? (e) => btoa(e) : z ? (e) => Buffer.from(e, "binary").toString("base64") : Qe, je = z ? (e) => Buffer.from(e).toString("base64") : (e) => {
   let n = [];
   for (let r = 0, i = e.length; r < i; r += 4096)
     n.push(v.apply(null, e.subarray(r, r + 4096)));
@@ -285,10 +285,10 @@ const Je = (e) => e.replace(/=/g, "").replace(/[+\/]/g, (t) => t == "+" ? "-" : 
     var t = 65536 + (e.charCodeAt(0) - 55296) * 1024 + (e.charCodeAt(1) - 56320);
     return v(240 | t >>> 18 & 7) + v(128 | t >>> 12 & 63) + v(128 | t >>> 6 & 63) + v(128 | t & 63);
   }
-}, Ye = /[\uD800-\uDBFF][\uDC00-\uDFFFF]|[^\x00-\x7F]/g, ze = (e) => e.replace(Ye, Xe), ce = Y ? (e) => Buffer.from(e, "utf8").toString("base64") : ue ? (e) => je(ue.encode(e)) : (e) => be(ze(e)), T = (e, t = !1) => t ? Je(ce(e)) : ce(e);
+}, ze = /[\uD800-\uDBFF][\uDC00-\uDFFFF]|[^\x00-\x7F]/g, Ye = (e) => e.replace(ze, Xe), ce = z ? (e) => Buffer.from(e, "utf8").toString("base64") : ue ? (e) => je(ue.encode(e)) : (e) => be(Ye(e)), O = (e, t = !1) => t ? Je(ce(e)) : ce(e);
 function Ie(e, t) {
   return new Promise((n, r) => {
-    const i = e.indexOf("?") === -1 ? "?" : "&", a = `${e}${i}data=${T(ot(t))}`;
+    const i = e.indexOf("?") === -1 ? "?" : "&", a = `${e}${i}data=${O(ot(t))}`;
     let s = new Image();
     s.src = a, s.onload = function() {
       console.log("Tracking data sent successfully!"), n(), s = null;
@@ -461,12 +461,12 @@ function ot(e) {
   return t.clear(), n;
 }
 function Ce({ appId: e, herf: t, pagePath: n }) {
-  const r = q(), i = q(), a = "v1.0.0", s = 1, o = String(T(r)), u = String(T(i)), f = 1, l = String(T(e)), H = String(T(a)), Oe = String(T(n)), Te = String(T(t));
-  return `${s}-${o}-${u}-${f}-${l}-${H}-${Oe}-${Te}`;
+  const r = q(), i = q(), a = "v1.0.0", s = 1, o = String(O(r)), u = String(O(i)), f = 1, l = String(O(e)), H = String(O(a)), Te = String(O(n)), Oe = String(O(t));
+  return `${s}-${o}-${u}-${f}-${l}-${H}-${Te}-${Oe}`;
 }
 function st() {
   const e = navigator.userAgent || navigator.vendor || globalThis.opera;
-  return /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(e) ? N.MOBILE : /Chrome|Firefox|Safari|Opera|IE|Edge/i.test(e) && !/Mobile/i.test(e) ? N.PC : /Version\/[\d\.]+.*Chrome/.test(e) ? N.WEBVIEW : /miniProgram/i.test(e) ? N.MINI_PROGRAM : N.UNKNOWN;
+  return /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(e) ? y.MOBILE : /Chrome|Firefox|Safari|Opera|IE|Edge/i.test(e) && !/Mobile/i.test(e) ? y.PC : /Version\/[\d\.]+.*Chrome/.test(e) ? y.WEBVIEW : /miniProgram/i.test(e) ? y.MINI_PROGRAM : y.UNKNOWN;
 }
 function at() {
   const e = navigator.userAgent || navigator.vendor || globalThis.opera;
@@ -583,7 +583,7 @@ class ut {
     this.queue = [];
   }
 }
-class z extends ut {
+class Y extends ut {
   constructor(t) {
     super(t), this.sendTimer = 1e3, this.perfData = {
       id: ""
@@ -657,9 +657,8 @@ class z extends ut {
     window.addEventListener("mousedown", (n) => {
       var o;
       let r = n.target, i = [];
-      for (console.dir(r); r.nodeName !== "BODY"; )
+      for (; r.nodeName !== "HTML"; )
         r.id ? i.push(`#${r.id}`) : (o = r.classList) != null && o.length ? i.push(`.${Array.from(r.classList).join(".")}`) : i.push(r.nodeName), r = r.parentNode;
-      i.push("body");
       let a = "";
       for (let u = i.length - 1; u >= 0; u--)
         a += i[u] + (u > 0 ? ">" : "");
@@ -712,7 +711,7 @@ class z extends ut {
   }
   // 初始化 SDK
   static init(t) {
-    const n = new z(t);
+    const n = new Y(t);
     return n.observer.observe({
       entryTypes: ["resource"]
     }), globalThis.$trace = n, globalThis.fetch = lt(le(n, "fetch")), globalThis.XMLHttpRequest = ft(le(n, "xhr")), qe(
@@ -797,14 +796,14 @@ const ft = ({ appId: e, pagePath: t, onError: n, onBefore: r, onAfter: i }) => {
     this.body = o, s.call(this, o);
   }, XMLHttpRequest;
 };
-var I = /* @__PURE__ */ ((e) => (e.PAGE_VIEW = "PageView", e.EVENT = "EVENT", e.PERF = "Performance", e.RESOURCE = "Resource", e.ACTION = "Action", e.FETCH = "Fetch", e.CODE_ERROR = "CodeError", e.CONSOLE = "Console", e.CUSTOMER = "Customer", e))(I || {}), N = /* @__PURE__ */ ((e) => (e.MOBILE = "mobile", e.PC = "pc", e.WEBVIEW = "webview", e.MINI_PROGRAM = "miniProgram", e.UNKNOWN = "unknown", e))(N || {}), C = /* @__PURE__ */ ((e) => (e.error = "error", e.warn = "warn", e.info = "info", e.debug = "debug", e))(C || {}), U = /* @__PURE__ */ ((e) => (e.ANDROID_H5 = "android", e.IOS_H5 = "ios", e.PC_H5 = "pc", e.BROWSER_H5 = "browser", e))(U || {}), g = /* @__PURE__ */ ((e) => (e.Http = "http", e.User = "user", e.Debug = "debug", e.Exception = "exception", e.Lifecycle = "lifecycle", e))(g || {}), m = /* @__PURE__ */ ((e) => (e.ROUTE = "Route", e.CLICK = "UI.Click", e.CONSOLE = "Console", e.FETCH = "Fetch", e.UNHANDLEDREJECTION = "Unhandledrejection", e.RESOURCE = "Resource", e.CODE_ERROR = "Code Error", e.CUSTOMER = "Customer", e))(m || {}), d = /* @__PURE__ */ ((e) => (e.Else = "else", e.Error = "error", e.Warning = "warning", e.Info = "info", e.Debug = "debug", e.Low = "low", e.Normal = "normal", e.High = "high", e.Critical = "critical", e))(d || {}), c = /* @__PURE__ */ ((e) => (e.UNKNOWN = "UNKNOWN", e.UNKNOWN_FUNCTION = "UNKNOWN_FUNCTION", e.JAVASCRIPT = "JAVASCRIPT", e.LOG = "LOG", e.HTTP = "HTTP", e.RESOURCE = "RESOURCE", e.PROMISE = "PROMISE", e.ROUTE = "ROUTE", e.PERF = "PERF", e.VUE = "VUE", e.REACT = "REACT", e))(c || {}), p = /* @__PURE__ */ ((e) => (e.GOOD = "good", e.NEEDS_IMPROVEMENT = "needs improvement", e.POOR = "poor", e))(p || {});
-let y;
+var I = /* @__PURE__ */ ((e) => (e.PAGE_VIEW = "PageView", e.EVENT = "EVENT", e.PERF = "Performance", e.RESOURCE = "Resource", e.ACTION = "Action", e.FETCH = "Fetch", e.CODE_ERROR = "CodeError", e.CONSOLE = "Console", e.CUSTOMER = "Customer", e))(I || {}), y = /* @__PURE__ */ ((e) => (e.MOBILE = "mobile", e.PC = "pc", e.WEBVIEW = "webview", e.MINI_PROGRAM = "miniProgram", e.UNKNOWN = "unknown", e))(y || {}), C = /* @__PURE__ */ ((e) => (e.error = "error", e.warn = "warn", e.info = "info", e.debug = "debug", e))(C || {}), U = /* @__PURE__ */ ((e) => (e.ANDROID_H5 = "android", e.IOS_H5 = "ios", e.PC_H5 = "pc", e.BROWSER_H5 = "browser", e))(U || {}), g = /* @__PURE__ */ ((e) => (e.Http = "http", e.User = "user", e.Debug = "debug", e.Exception = "exception", e.Lifecycle = "lifecycle", e))(g || {}), m = /* @__PURE__ */ ((e) => (e.ROUTE = "Route", e.CLICK = "UI.Click", e.CONSOLE = "Console", e.FETCH = "Fetch", e.UNHANDLEDREJECTION = "Unhandledrejection", e.RESOURCE = "Resource", e.CODE_ERROR = "Code Error", e.CUSTOMER = "Customer", e))(m || {}), d = /* @__PURE__ */ ((e) => (e.Else = "else", e.Error = "error", e.Warning = "warning", e.Info = "info", e.Debug = "debug", e.Low = "low", e.Normal = "normal", e.High = "high", e.Critical = "critical", e))(d || {}), c = /* @__PURE__ */ ((e) => (e.UNKNOWN = "UNKNOWN", e.UNKNOWN_FUNCTION = "UNKNOWN_FUNCTION", e.JAVASCRIPT = "JAVASCRIPT", e.LOG = "LOG", e.HTTP = "HTTP", e.RESOURCE = "RESOURCE", e.PROMISE = "PROMISE", e.ROUTE = "ROUTE", e.PERF = "PERF", e.VUE = "VUE", e.REACT = "REACT", e))(c || {}), p = /* @__PURE__ */ ((e) => (e.GOOD = "good", e.NEEDS_IMPROVEMENT = "needs improvement", e.POOR = "poor", e))(p || {});
+let N;
 const ht = (e) => {
   if (!e.appId) {
     console.error(new Error("appId is required"));
     return;
   }
-  return y && y.appId === e.appId || (y = z.init(e), e.debug && console.log("instance: ", y)), y;
+  return N && N.appId === e.appId || (N = Y.init(e), e.debug && console.log("instance: ", N)), N;
 };
 globalThis.$traceInit = ht;
 export {
