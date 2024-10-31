@@ -42,21 +42,19 @@ import {
 
 type UserInfo = Omit<IBaseUserTrace, "fpId">;
 
-export class BaseTrace implements IBaseTrace {
-  // 上报间隔
-  private sendTimer: number = 1000;
-  // 上报定时器
-  private timerId: unknown;
-  // 等待上报数据队列
-  private queue: TraceData[] = [];
+class BaseTrace {
   // 日志上报后端API
-  private dsn: string = "";
-  // 性能日志数据
-  private perfData: TracePerf = {
-    id: "",
-  };
+  protected dsn: string = "";
+  // 等待上报数据队列
+  protected queue: TraceData[] = [];
+  // 资源数据
+  protected resources: TraceDataResource[] = [];
+  // 是否开启debug
+  public debug: boolean = false;
+  // 记录用户行为
+  public breadcrumb: TraceBreadcrumbs = [];
   // 浏览器信息
-  public userAgent = navigator.userAgent;
+  public userAgent = navigator?.userAgent;
   // 浏览器类型
   public browserType = getBrowserType();
   // 客户端类型
@@ -65,37 +63,173 @@ export class BaseTrace implements IBaseTrace {
   public fpId: string | undefined = "";
   // 用户信息
   private userInfo: UserInfo = {};
-  // 页面ID
-  public pageId: string = "";
   // 应用ID
   public appId: string = "";
-  // 是否开启debug
-  public debug: boolean = false;
-
-  // 资源数据
-  private resources: TraceDataResource[] = [];
-
-  // 性能观察者
-  public observer: PerformanceObserver;
-
-  // 记录用户行为
-  public breadcrumb: TraceBreadcrumbs = [];
+  // 页面ID
+  public pageId: string = "";
   // 最大存储用户行为
-  public maxBreadcrumb = 10;
+  public maxBreadcrumbs = 10;
 
   get traceQueue() {
     return this.queue;
   }
 
-  private constructor(options: TraceOptions) {
+  protected constructor(options: TraceOptions) {
+    this.debug = !!options.debug;
+    this.maxBreadcrumbs = options.maxBreadcrumbs || 10;
     this.pageId = uuid();
     this.dsn = options.dsn || globalThis.location.origin;
     this.appId = options.appId;
-    this.debug = !!options.debug;
+    this.fpId = getFingerprintId("TraceCourse");
+  }
+  // 日志打印
+  public log(log: TraceDataLog) {
+    this.saveBreadcrumb(
+      Object.assign(
+        {
+          name: "customer-log",
+          level: log.level,
+          type: dataTypes2BreadcrumbsType(log.type),
+          category: dataCategory2BreadcrumbsCategory(log.type),
+          message: log.message,
+          time: getTimestamp(),
+        },
+        log
+      )
+    );
+    this.debug && console.debug(`log: ${JSON.stringify(log)}`);
+    return this.send(log);
+  }
+  public send(data: TraceTypeData | TracePerf) {
+    const traceData = this.setTraceData(data);
+    return sendByImg(this.dsn, traceData);
+  }
+  public setTraceData(data: TraceTypeData | TracePerf) {
+    let type = TraceTypes.CONSOLE;
+    let level = TraceLevelType.debug;
+    let _data;
+    let perf;
+    if (!!(data as TraceTypeData).dataId) {
+      type = getTraceDataType((data as TraceTypeData).type);
+      level = getTraceDataLevel((data as TraceTypeData).level);
+      _data = data as TraceTypeData;
+    }
+    if (!!(data as TracePerf).id) {
+      type = TraceTypes.PERF;
+      level = getPerfLevel(data as TracePerf);
+      perf = data as TracePerf;
+    }
+    const traceData: TraceData = {
+      type,
+      level,
+      createdAt: getTimestamp(),
+      updatedAt: getTimestamp(),
+      data: _data,
+      perf,
+      breadcrumbs: this.breadcrumb,
+      traceId: uuid(),
+      ua: this.userAgent,
+      browserType: this.browserType,
+      fpId: this.fpId!,
+      uid: this.userInfo?.uid,
+      userName: this.userInfo?.userName,
+      email: this.userInfo?.email,
+      phone: this.userInfo?.phone,
+      appId: this.appId,
+      clientType: this.clientType,
+      url: document.URL,
+      pid: this.pageId,
+    };
+    this.debug && console.log("[setTraceData]traceData: ", traceData);
+    return traceData;
+  }
+  public saveError(event: ErrorEvent) {
+    const target = event.target || event.srcElement;
+    const isResTarget = isResourceTarget(target as HTMLElement);
+    let traceData: TraceTypeData;
+    let breadcrumbData: TraceAction;
+    if (!isResTarget) {
+      traceData = {
+        dataId: -1,
+        name: "script-error",
+        level: TraceDataSeverity.Error,
+        message: event.message,
+        time: getTimestamp(),
+        type: TraceDataTypes.JAVASCRIPT,
+        stack: event.error.stack,
+      };
+      breadcrumbData = {
+        name: event.error.name,
+        type: BreadcrumbTypes.CODE_ERROR,
+        category: BreadcrumbsCategorys.Exception,
+        level: TraceDataSeverity.Error,
+        message: event.message,
+        stack: event.error.stack,
+        time: getTimestamp(),
+      };
+    } else {
+      const nodeName = (target as HTMLElement).nodeName;
+      const url = (target as HTMLElement).getAttribute("src") || (target as HTMLElement).getAttribute("href");
+      const dataId = hashCode(`${nodeName}${event.message}${url}`);
+      traceData = {
+        dataId,
+        name: "resource-load-error",
+        level: TraceDataSeverity.Error,
+        message: event.message,
+        time: getTimestamp(),
+        type: TraceDataTypes.RESOURCE,
+      };
+      breadcrumbData = {
+        name: traceData.name,
+        type: BreadcrumbTypes.RESOURCE,
+        category: BreadcrumbsCategorys.Exception,
+        level: TraceDataSeverity.Warning,
+        message: event.message,
+        time: getTimestamp(),
+      };
+    }
+    this.resources.push(traceData);
+    this.breadcrumb.push(breadcrumbData);
+    this.pushTraceQueue(traceData);
+  }
+  public saveBreadcrumb(data: TraceAction) {
+    this.breadcrumb.push(data);
+    if (this.breadcrumb.length > this.maxBreadcrumbs) {
+      this.breadcrumb.shift();
+    }
+  }
+  public setUserInfo(userInfo: UserInfo) {
+    this.userInfo = userInfo;
+  }
+  public clearUserInfo() {
+    this.userInfo = {};
+  }
+  public pushTraceQueue(data: TraceTypeData | TracePerf) {
+    this.queue.push(this.setTraceData(data));
+  }
+  public clearQueue(): void {
+    this.queue = [];
+  }
+}
+
+export class Trace extends BaseTrace implements IBaseTrace {
+  // 上报间隔
+  private sendTimer: number = 1000;
+  // 上报定时器
+  private timerId: unknown;
+  // 性能日志数据
+  private perfData: TracePerf = {
+    id: "",
+  };
+
+  // 性能观察者
+  public observer: PerformanceObserver;
+
+  private constructor(options: TraceOptions) {
+    super(options);
     this.perfData = {
       id: generateUniqueId(),
     };
-    this.fpId = getFingerprintId("TraceCourse");
     // 忽略其它业务逻辑
     this.observer = new PerformanceObserver((list) => {
       list.getEntries().forEach((entry) => {
@@ -116,7 +250,7 @@ export class BaseTrace implements IBaseTrace {
       level = TraceDataSeverity.Error;
     }
     if (entry.duration > 1000) {
-      this.resources.push({
+      let traceData = {
         dataId: hashCode(`${entry.entryType}-${entry.name}`),
         url: entry.name,
         name: `${entry.entryType}-duration-${entry.initiatorType}`,
@@ -124,7 +258,9 @@ export class BaseTrace implements IBaseTrace {
         level,
         message: `duration:${Math.round(entry.duration)}`,
         time: getTimestamp(),
-      });
+      };
+      this.resources.push(traceData);
+      this.pushTraceQueue(traceData);
     }
   }
   private createPerfReport({
@@ -187,156 +323,48 @@ export class BaseTrace implements IBaseTrace {
       this.debug && console.log("[data]: ", data);
     }, this.sendTimer) as unknown;
   }
-  public send(data: TraceTypeData | TracePerf) {
-    const traceData = this.setTraceData(data);
-    return sendByImg(this.dsn, traceData);
-  }
   public pushTraceQueue(data: TraceTypeData | TracePerf) {
     this.queue.push(this.setTraceData(data));
     this.runSendAsync();
   }
-  public clearQueue(): void {
-    this.queue = [];
-  }
-  public saveError(event: ErrorEvent) {
-    const target = event.target || event.srcElement;
-    const isResTarget = isResourceTarget(target as HTMLElement);
-    let traceData: TraceTypeData;
-    let breadcrumbData: TraceAction;
-    if (!isResTarget) {
-      traceData = {
-        dataId: -1,
-        name: "script-error",
-        level: TraceDataSeverity.Error,
-        message: event.message,
-        time: getTimestamp(),
-        type: TraceDataTypes.JAVASCRIPT,
-        stack: event.error.stack,
-      };
-      breadcrumbData = {
-        name: event.error.name,
-        type: BreadcrumbTypes.CODE_ERROR,
-        category: BreadcrumbsCategorys.Exception,
-        level: TraceDataSeverity.Error,
-        message: event.message,
-        stack: event.error.stack,
-        time: getTimestamp(),
-      };
-    } else {
-      const nodeName = (target as HTMLElement).nodeName;
-      const url = (target as HTMLElement).getAttribute("src") || (target as HTMLElement).getAttribute("href");
-      const dataId = hashCode(`${nodeName}${event.message}${url}`);
-      traceData = {
-        dataId,
-        name: "resource-load-error",
-        level: TraceDataSeverity.Error,
-        message: event.message,
-        time: getTimestamp(),
-        type: TraceDataTypes.RESOURCE,
-      };
-      breadcrumbData = {
-        name: traceData.name,
-        type: BreadcrumbTypes.RESOURCE,
-        category: BreadcrumbsCategorys.Exception,
-        level: TraceDataSeverity.Warning,
-        message: event.message,
-        time: getTimestamp(),
-      };
-    }
-    this.resources.push(traceData);
-    this.breadcrumb.push(breadcrumbData);
-    this.pushTraceQueue(traceData);
-  }
-  public saveBreadcrumb(data: TraceAction) {
-    this.breadcrumb.push(data);
-    if (this.breadcrumb.length > this.maxBreadcrumb) {
-      this.breadcrumb.shift();
-    }
-  }
-  public setTraceData(data: TraceTypeData | TracePerf) {
-    let type = TraceTypes.CONSOLE;
-    let level = TraceLevelType.debug;
-    let _data;
-    let perf;
-    if (!!(data as TraceTypeData).dataId) {
-      type = getTraceDataType((data as TraceTypeData).type);
-      level = getTraceDataLevel((data as TraceTypeData).level);
-      _data = data as TraceTypeData;
-    }
-    if (!!(data as TracePerf).id) {
-      type = TraceTypes.PERF;
-      level = getPerfLevel(data as TracePerf);
-      perf = data as TracePerf;
-    }
-    const traceData: TraceData = {
-      type,
-      level,
-      createdAt: getTimestamp(),
-      updatedAt: getTimestamp(),
-      data: _data,
-      perf,
-      breadcrumbs: this.breadcrumb,
-      traceId: uuid(),
-      ua: this.userAgent,
-      browserType: this.browserType,
-      fpId: this.fpId!,
-      uid: this.userInfo?.uid,
-      userName: this.userInfo?.userName,
-      email: this.userInfo?.email,
-      phone: this.userInfo?.phone,
-      appId: this.appId,
-      clientType: this.clientType,
-      url: document.URL,
-      pid: this.pageId,
-    };
-    this.debug && console.log("[setTraceData]traceData: ", traceData);
-    return traceData;
-  }
-  public setUserInfo(userInfo: UserInfo) {
-    this.userInfo = userInfo;
-  }
-  public clearUserInfo() {
-    this.userInfo = {};
-  }
+  // 捕获全局错误
   public onGlobalError(callback?: (e: Event) => {}) {
     window.addEventListener("error", (e) => {
       callback?.(e);
       this.saveError(e);
     });
   }
+  // 捕获全局点击
   public onGlobalClick(callback?: (bc: TraceAction) => {}) {
-    window.addEventListener("click", (e) => {
-      const target = e.target as HTMLElement;
-      const innerHTML = target.innerHTML;
+    window.addEventListener("mousedown", (e) => {
+      let target = e.target as HTMLElement;
+      let paths: string[] = [];
+      while (target.nodeName !== "BODY") {
+        if (target.id) {
+          paths.push(`#${target.id}`);
+        } else if (target.classList.length) {
+          paths.push(`.${Array.from(target.classList).join(".")}`);
+        } else {
+          paths.push(target.nodeName);
+        }
+        target = target.parentNode as HTMLElement;
+      }
+      paths.push("body");
+      let pathStr = "";
+      for (let i = paths.length - 1; i >= 0; i--) {
+        pathStr += paths[i] + (i > 0 ? ">" : "");
+      }
       const bc: TraceAction = {
         name: "click",
         level: TraceDataSeverity.Normal,
         type: BreadcrumbTypes.CLICK,
         category: BreadcrumbsCategorys.User,
-        message: innerHTML,
+        message: pathStr,
         time: getTimestamp(),
       };
       callback?.(bc);
       this.saveBreadcrumb(bc);
     });
-  }
-  // 日志打印
-  public log(log: TraceDataLog) {
-    this.saveBreadcrumb(
-      Object.assign(
-        {
-          name: "customer-log",
-          level: log.level,
-          type: dataTypes2BreadcrumbsType(log.type),
-          category: dataCategory2BreadcrumbsCategory(log.type),
-          message: log.message,
-          time: getTimestamp(),
-        },
-        log
-      )
-    );
-    this.debug && console.debug(`log: ${JSON.stringify(log)}`);
-    return this.send(log);
   }
   // 普通日志
   public info(message: string, tag?: string) {
@@ -374,8 +402,9 @@ export class BaseTrace implements IBaseTrace {
       tag,
     });
   }
+  // 初始化 SDK
   public static init(options: TraceOptions): IBaseTrace {
-    const traceSdk = new BaseTrace(options);
+    const traceSdk = new Trace(options);
     traceSdk.observer.observe({
       entryTypes: ["resource"],
     });

@@ -1,4 +1,4 @@
-import { BaseTrace } from "@/core";
+import { Trace } from "@/core";
 import { IBaseTrace, TraceOptions } from "index";
 
 let instance: IBaseTrace;
@@ -11,7 +11,7 @@ export const init = (options: TraceOptions) => {
   if (instance && instance.appId === options.appId) {
     return instance;
   }
-  instance = BaseTrace.init(options);
+  instance = Trace.init(options);
   options.debug && console.log("instance: ", instance);
   return instance;
 };

@@ -366,7 +366,7 @@ export interface IBaseTrace {
   // 记录用户行为
   breadcrumb: TraceBreadcrumbs;
   // 最大存储用户行为
-  maxBreadcrumb: number;
+  maxBreadcrumbs: number;
   // 待发送日志队列
   readonly traceQueue: TraceData[];
 
@@ -398,6 +398,7 @@ export interface IBaseTrace {
 export type TraceOptions = {
   perfOnSend?: () => void;
   perfBeforeSend?: (data?: TracePerf) => void;
+  maxBreadcrumbs?: number;
   debug?: boolean;
   dsn: string;
   appId: string;
