@@ -657,7 +657,7 @@ class z extends ut {
     window.addEventListener("mousedown", (n) => {
       var o;
       let r = n.target, i = [];
-      for (; r.nodeName !== "BODY"; )
+      for (console.dir(r); r.nodeName !== "BODY"; )
         r.id ? i.push(`#${r.id}`) : (o = r.classList) != null && o.length ? i.push(`.${Array.from(r.classList).join(".")}`) : i.push(r.nodeName), r = r.parentNode;
       i.push("body");
       let a = "";

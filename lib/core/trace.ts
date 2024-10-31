@@ -341,6 +341,7 @@ export class Trace extends BaseTrace implements IBaseTrace {
     window.addEventListener("mousedown", (e) => {
       let target = e.target as HTMLElement;
       let paths: string[] = [];
+      console.dir(target);
       while (target.nodeName !== "BODY") {
         if (target.id) {
           paths.push(`#${target.id}`);
