@@ -30,6 +30,7 @@ import {
   sendByXHR,
   sendByFetch,
   sendBeacon,
+  openIDB,
 } from "@/core";
 import {
   IBaseTrace,
@@ -428,25 +429,6 @@ export class Trace implements IBaseTrace {
       })
     );
 
-    function openIDB() {
-      return new Promise<IDBDatabase>((resolve, reject) => {
-        const request = globalThis.indexedDB?.open("_LOG_SDK_DATABASE_", 1);
-        request.onerror = (event) => {
-          reject(event);
-        };
-        request.onupgradeneeded = (event) => {
-          const db = request.result;
-          if (!db.objectStoreNames.contains("logs")) {
-            db.createObjectStore("logs", { keyPath: "traceId" });
-          }
-          resolve(request.result);
-        };
-        request.onsuccess = (event) => {
-          resolve(request.result);
-        };
-      });
-    }
-
     // 页面被关闭的时候存储在本地
     if (globalThis.onbeforeunload) {
       globalThis.onbeforeunload = async (e) => {
@@ -463,13 +445,15 @@ export class Trace implements IBaseTrace {
     }
 
     openIDB().then((db) => {
-      const request = db.transaction("logs", "readonly").objectStore("logs").getAll();
-      request.onsuccess = (e) => {
-        const datas = (e.target as IDBRequest).result as TraceData[];
-        for (const data of datas) {
-          traceSdk.pushTraceQueue(data);
-        }
-      };
+      if (db.objectStoreNames.contains("logs")) {
+        const request = db.transaction("logs", "readonly").objectStore("logs").getAll();
+        request.onsuccess = (e) => {
+          const datas = (e.target as IDBRequest).result as TraceData[];
+          for (const data of datas) {
+            traceSdk.pushTraceQueue(data);
+          }
+        };
+      }
     });
 
     return traceSdk as IBaseTrace;

@@ -392,3 +392,23 @@ export function getClientType(): TraceClientTypes {
 
   return TraceClientTypes.PC_H5;
 }
+
+// 打开 indexedDB
+export function openIDB() {
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const request = globalThis.indexedDB?.open("_LOG_SDK_DATABASE_", 1);
+    request.onerror = (event) => {
+      reject(event);
+    };
+    request.onupgradeneeded = (event) => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("logs")) {
+        db.createObjectStore("logs", { keyPath: "traceId" });
+      }
+      resolve(request.result);
+    };
+    request.onsuccess = (event) => {
+      resolve(request.result);
+    };
+  });
+}
