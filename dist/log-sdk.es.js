@@ -1,4 +1,4 @@
-var J, C, F, ge, q, pe = -1, y = function(e) {
+var J, C, F, ge, W, pe = -1, y = function(e) {
   addEventListener("pageshow", function(t) {
     t.persisted && (pe = t.timeStamp, e(t));
   }, !0);
@@ -47,12 +47,12 @@ var J, C, F, ge, q, pe = -1, y = function(e) {
   };
 }, P = -1, ee = function() {
   return document.visibilityState !== "hidden" || document.prerendering ? 1 / 0 : 0;
-}, W = function(e) {
+}, q = function(e) {
   document.visibilityState === "hidden" && P > -1 && (P = e.type === "visibilitychange" ? e.timeStamp : 0, Le());
 }, te = function() {
-  addEventListener("visibilitychange", W, !0), addEventListener("prerenderingchange", W, !0);
+  addEventListener("visibilitychange", q, !0), addEventListener("prerenderingchange", q, !0);
 }, Le = function() {
-  removeEventListener("visibilitychange", W, !0), removeEventListener("prerenderingchange", W, !0);
+  removeEventListener("visibilitychange", q, !0), removeEventListener("prerenderingchange", q, !0);
 }, z = function() {
   return P < 0 && (P = ee(), te(), y(function() {
     setTimeout(function() {
@@ -104,28 +104,28 @@ var J, C, F, ge, q, pe = -1, y = function(e) {
   return J ? Ee : performance.interactionCount || 0;
 }, we = function() {
   "interactionCount" in performance || J || (J = S("event", Se, { type: "event", buffered: !0, durationThreshold: 0 }));
-}, v = [], V = /* @__PURE__ */ new Map(), be = 0, Ae = function() {
-  var e = Math.min(v.length - 1, Math.floor((Re() - be) / 50));
-  return v[e];
+}, b = [], V = /* @__PURE__ */ new Map(), ve = 0, Ae = function() {
+  var e = Math.min(b.length - 1, Math.floor((Re() - ve) / 50));
+  return b[e];
 }, Ue = [], De = function(e) {
   if (Ue.forEach(function(r) {
     return r(e);
   }), e.interactionId || e.entryType === "first-input") {
-    var t = v[v.length - 1], n = V.get(e.interactionId);
-    if (n || v.length < 10 || e.duration > t.latency) {
+    var t = b[b.length - 1], n = V.get(e.interactionId);
+    if (n || b.length < 10 || e.duration > t.latency) {
       if (n) e.duration > n.latency ? (n.entries = [e], n.latency = e.duration) : e.duration === n.latency && e.startTime === n.entries[0].startTime && n.entries.push(e);
       else {
         var i = { id: e.interactionId, latency: e.duration, entries: [e] };
-        V.set(i.id, i), v.push(i);
+        V.set(i.id, i), b.push(i);
       }
-      v.sort(function(r, s) {
+      b.sort(function(r, s) {
         return s.latency - r.latency;
-      }), v.length > 10 && v.splice(10).forEach(function(r) {
+      }), b.length > 10 && b.splice(10).forEach(function(r) {
         return V.delete(r.id);
       });
     }
   }
-}, ve = function(e) {
+}, be = function(e) {
   var t = self.requestIdleCallback || self.setTimeout, n = -1;
   return e = K(e), document.visibilityState === "hidden" ? e() : (n = t(e), M(e)), n;
 }, ie = [200, 500], Fe = function(e, t) {
@@ -133,7 +133,7 @@ var J, C, F, ge, q, pe = -1, y = function(e) {
     var n;
     we();
     var i, r = E("INP"), s = function(o) {
-      ve(function() {
+      be(function() {
         o.forEach(De);
         var c = Ae();
         c && c.latency !== r.value && (r.value = c.latency, r.entries = c.entries, i());
@@ -142,7 +142,7 @@ var J, C, F, ge, q, pe = -1, y = function(e) {
     i = R(e, r, ie, t.reportAllChanges), a && (a.observe({ type: "first-input", buffered: !0 }), M(function() {
       s(a.takeRecords()), i(!0);
     }), y(function() {
-      be = Re(), v.length = 0, V.clear(), r = E("INP"), i = R(e, r, ie, t.reportAllChanges);
+      ve = Re(), b.length = 0, V.clear(), r = E("INP"), i = R(e, r, ie, t.reportAllChanges);
     }));
   }));
 }, oe = [2500, 4e3], G = {}, Me = function(e, t) {
@@ -159,7 +159,7 @@ var J, C, F, ge, q, pe = -1, y = function(e) {
       });
       ["keydown", "click"].forEach(function(c) {
         addEventListener(c, function() {
-          return ve(o);
+          return be(o);
         }, !0);
       }), M(o), y(function(c) {
         r = E("LCP"), n = R(e, r, oe, t.reportAllChanges), X(function() {
@@ -188,9 +188,9 @@ var J, C, F, ge, q, pe = -1, y = function(e) {
 }, Te = function() {
   if (F >= 0 && F < ge - _e) {
     var e = { entryType: "first-input", name: C.type, target: C.target, cancelable: C.cancelable, startTime: C.timeStamp, processingStart: C.timeStamp + F };
-    q.forEach(function(t) {
+    W.forEach(function(t) {
       t(e);
-    }), q = [];
+    }), W = [];
   }
 }, Ve = function(e) {
   if (e.cancelable) {
@@ -210,7 +210,7 @@ var J, C, F, ge, q, pe = -1, y = function(e) {
   ["mousedown", "keydown", "touchstart", "pointerdown"].forEach(function(t) {
     return e(t, Ve, w);
   });
-}, ce = [100, 300], qe = function(e, t) {
+}, ce = [100, 300], We = function(e, t) {
   t = t || {}, H(function() {
     var n, i = z(), r = E("FID"), s = function(c) {
       c.startTime < i.firstHiddenTime && (r.value = c.processingStart - c.startTime, r.entries.push(c), n(!0));
@@ -221,20 +221,20 @@ var J, C, F, ge, q, pe = -1, y = function(e) {
       a(o.takeRecords()), o.disconnect();
     })), y(function() {
       var c;
-      r = E("FID"), n = R(e, r, ce, t.reportAllChanges), q = [], F = -1, C = null, Ie(addEventListener), c = s, q.push(c), Te();
+      r = E("FID"), n = R(e, r, ce, t.reportAllChanges), W = [], F = -1, C = null, Ie(addEventListener), c = s, W.push(c), Te();
     }));
   });
 };
-const We = ["FCP", "TTFB", "LCP", "CLS", "FID", "INP"], Be = (e, t) => +(Math.round(+(e + "e" + t)) + "e-" + t);
+const qe = ["FCP", "TTFB", "LCP", "CLS", "FID", "INP"], Be = (e, t) => +(Math.round(+(e + "e" + t)) + "e-" + t);
 function ke(e) {
-  const t = We.includes(e.name);
+  const t = qe.includes(e.name);
   return {
     [e.name]: t ? Be(e.value, e.name === "CLS" ? 4 : 0) : e.value,
     [`${e.name}Rating`]: e.rating
   };
 }
 const Ke = (e) => {
-  Me(e), qe(e), Pe(e), $e(e), Fe(e), me(e);
+  Me(e), We(e), Pe(e), $e(e), Fe(e), me(e);
 };
 function je() {
   return `v1-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
@@ -261,7 +261,7 @@ const ue = typeof TextEncoder == "function" ? new TextEncoder() : void 0, Qe = "
   let t = {};
   return e.forEach((n, i) => t[n] = i), t;
 })(A);
-const b = String.fromCharCode.bind(String);
+const v = String.fromCharCode.bind(String);
 typeof Uint8Array.from == "function" && Uint8Array.from.bind(Uint8Array);
 const Xe = (e) => e.replace(/=/g, "").replace(/[+\/]/g, (t) => t == "+" ? "-" : "_"), ze = (e) => {
   let t, n, i, r, s = "";
@@ -275,15 +275,15 @@ const Xe = (e) => e.replace(/=/g, "").replace(/[+\/]/g, (t) => t == "+" ? "-" : 
 }, Ce = typeof btoa == "function" ? (e) => btoa(e) : Y ? (e) => Buffer.from(e, "binary").toString("base64") : ze, Ye = Y ? (e) => Buffer.from(e).toString("base64") : (e) => {
   let n = [];
   for (let i = 0, r = e.length; i < r; i += 4096)
-    n.push(b.apply(null, e.subarray(i, i + 4096)));
+    n.push(v.apply(null, e.subarray(i, i + 4096)));
   return Ce(n.join(""));
 }, Ze = (e) => {
   if (e.length < 2) {
     var t = e.charCodeAt(0);
-    return t < 128 ? e : t < 2048 ? b(192 | t >>> 6) + b(128 | t & 63) : b(224 | t >>> 12 & 15) + b(128 | t >>> 6 & 63) + b(128 | t & 63);
+    return t < 128 ? e : t < 2048 ? v(192 | t >>> 6) + v(128 | t & 63) : v(224 | t >>> 12 & 15) + v(128 | t >>> 6 & 63) + v(128 | t & 63);
   } else {
     var t = 65536 + (e.charCodeAt(0) - 55296) * 1024 + (e.charCodeAt(1) - 56320);
-    return b(240 | t >>> 18 & 7) + b(128 | t >>> 12 & 63) + b(128 | t >>> 6 & 63) + b(128 | t & 63);
+    return v(240 | t >>> 18 & 7) + v(128 | t >>> 12 & 63) + v(128 | t >>> 6 & 63) + v(128 | t & 63);
   }
 }, et = /[\uD800-\uDBFF][\uDC00-\uDFFFF]|[^\x00-\x7F]/g, tt = (e) => e.replace(et, Ze), le = Y ? (e) => Buffer.from(e, "utf8").toString("base64") : ue ? (e) => Ye(ue.encode(e)) : (e) => Ce(tt(e)), O = (e, t = !1) => t ? Xe(le(e)) : le(e);
 function de(e, t) {
@@ -517,7 +517,7 @@ class Z {
       id: je()
     }, this.observer = new PerformanceObserver((n) => {
       n.getEntries().forEach((i) => {
-        this.debug && console.debug(`name    : ${i.name}`), this.debug && console.debug(`type    : ${i.entryType}`), this.debug && console.debug(`duration: ${i.duration}`), i.entryType === "resource" && this.handleObserverResource(i);
+        this.debug && console.log(`name    : ${i.name}`), this.debug && console.log(`type    : ${i.entryType}`), this.debug && console.log(`duration: ${i.duration}`), i.entryType === "resource" && this.handleObserverResource(i);
       });
     });
   }
@@ -538,7 +538,7 @@ class Z {
         },
         t
       )
-    ), this.debug && console.debug(`log: ${JSON.stringify(t)}`), this.send(this.setTraceData(t));
+    ), this.debug && console.log(`log: ${JSON.stringify(t)}`), this.send(this.setTraceData(t));
   }
   send(t) {
     switch (this.sendType) {
@@ -677,7 +677,7 @@ class Z {
         this.debug && console.log("[send queue end]"), clearInterval(this.timerId), this.timerId = void 0;
         return;
       }
-      this.debug && console.log("[queue]: ", this.queue), de(this.dsn, t), this.debug && console.log("[data]: ", t);
+      de(this.dsn, t), this.debug && console.log("[data]: ", t);
     }, this.sendTimer));
   }
   pushTraceQueue(t) {
@@ -765,14 +765,16 @@ class Z {
         console.error(r);
       }
     }), he().then((i) => {
-      if (i.objectStoreNames.contains("logs")) {
-        const r = i.transaction("logs", "readonly").objectStore("logs").getAll();
-        r.onsuccess = (s) => {
-          const a = s.target.result;
-          for (const o of a)
-            n.pushTraceQueue(o);
+      const r = i.transaction("logs", "readwrite");
+      r.oncomplete = () => {
+        const s = r.objectStore("logs").getAll();
+        s.onsuccess = (a) => {
+          const o = a.target.result;
+          for (const c of o)
+            n.pushTraceQueue(c);
+          i.transaction("logs", "readwrite").objectStore("logs").clear();
         };
-      }
+      };
     }), n;
   }
 }

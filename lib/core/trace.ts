@@ -106,9 +106,9 @@ export class Trace implements IBaseTrace {
     // 忽略其它业务逻辑
     this.observer = new PerformanceObserver((list) => {
       list.getEntries().forEach((entry) => {
-        this.debug && console.debug(`name    : ${entry.name}`);
-        this.debug && console.debug(`type    : ${entry.entryType}`);
-        this.debug && console.debug(`duration: ${entry.duration}`);
+        this.debug && console.log(`name    : ${entry.name}`);
+        this.debug && console.log(`type    : ${entry.entryType}`);
+        this.debug && console.log(`duration: ${entry.duration}`);
         if (entry.entryType === "resource") {
           this.handleObserverResource(entry as PerformanceResourceTiming);
         }
@@ -130,7 +130,7 @@ export class Trace implements IBaseTrace {
         log
       )
     );
-    this.debug && console.debug(`log: ${JSON.stringify(log)}`);
+    this.debug && console.log(`log: ${JSON.stringify(log)}`);
     return this.send(this.setTraceData(log));
   }
   public send(data: TraceData) {
@@ -326,7 +326,6 @@ export class Trace implements IBaseTrace {
         this.timerId = undefined;
         return;
       }
-      this.debug && console.log("[queue]: ", this.queue);
       sendByImg(this.dsn, data);
       this.debug && console.log("[data]: ", data);
     }, this.sendTimer) as unknown;
@@ -445,15 +444,17 @@ export class Trace implements IBaseTrace {
     }
 
     openIDB().then((db) => {
-      if (db.objectStoreNames.contains("logs")) {
-        const request = db.transaction("logs", "readonly").objectStore("logs").getAll();
+      const transaction = db.transaction("logs", "readwrite");
+      transaction.oncomplete = () => {
+        const request = transaction.objectStore("logs").getAll();
         request.onsuccess = (e) => {
           const datas = (e.target as IDBRequest).result as TraceData[];
           for (const data of datas) {
             traceSdk.pushTraceQueue(data);
           }
+          db.transaction("logs", "readwrite").objectStore("logs").clear();
         };
-      }
+      };
     });
 
     return traceSdk as IBaseTrace;
