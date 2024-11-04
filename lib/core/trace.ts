@@ -24,8 +24,12 @@ import {
   TraceDataTypes,
   TraceTypes,
   TraceLevelType,
+  SendType,
   getBrowserType,
   getClientType,
+  sendByXHR,
+  sendByFetch,
+  sendBeacon,
 } from "@/core";
 import {
   IBaseTrace,
@@ -59,6 +63,9 @@ export class Trace implements IBaseTrace {
   private resources: TraceDataResource[] = [];
   // 用户信息
   private userInfo: UserInfo = {};
+  // 发送数据方式
+  private sendType: SendType = SendType.img;
+
   // 是否开启debug
   public debug: boolean = false;
   // 记录用户行为
@@ -123,11 +130,19 @@ export class Trace implements IBaseTrace {
       )
     );
     this.debug && console.debug(`log: ${JSON.stringify(log)}`);
-    return this.send(log);
+    return this.send(this.setTraceData(log));
   }
-  public send(data: TraceTypeData | TracePerf) {
-    const traceData = this.setTraceData(data);
-    return sendByImg(this.dsn, traceData);
+  public send(data: TraceData) {
+    switch (this.sendType) {
+      case SendType.beacon:
+        return sendBeacon(this.dsn, data);
+      case SendType.fetch:
+        return sendByFetch(this.dsn, data);
+      case SendType.xhr:
+        return sendByXHR(this.dsn, data);
+      default:
+        return sendByImg(this.dsn, data);
+    }
   }
   public setTraceData(data: TraceTypeData | TracePerf) {
     let type = TraceTypes.CONSOLE;
@@ -215,7 +230,7 @@ export class Trace implements IBaseTrace {
     }
     this.resources.push(traceData);
     this.breadcrumb.push(breadcrumbData);
-    this.pushTraceQueue(traceData);
+    this.pushTraceQueue(this.setTraceData(traceData));
   }
   public saveBreadcrumb(data: TraceAction) {
     this.breadcrumb.push(data);
@@ -250,7 +265,7 @@ export class Trace implements IBaseTrace {
         time: getTimestamp(),
       };
       this.resources.push(traceData);
-      this.pushTraceQueue(traceData);
+      this.pushTraceQueue(this.setTraceData(traceData));
     }
   }
   private createPerfReport({
@@ -275,7 +290,7 @@ export class Trace implements IBaseTrace {
             if (document.visibilityState === "hidden") {
               perfBeforeSend?.(this.perfData);
               this.debug && console.log("hidden", this.perfData);
-              await this.send(this.perfData);
+              await this.send(this.setTraceData(this.perfData));
               perfOnSend?.();
             }
           },
@@ -287,7 +302,7 @@ export class Trace implements IBaseTrace {
           async () => {
             perfBeforeSend?.(this.perfData);
             this.debug && console.log("pagehide", this.perfData);
-            await this.send(this.perfData);
+            await this.send(this.setTraceData(this.perfData));
             perfOnSend?.();
           },
           { capture: true, once: true }
@@ -315,8 +330,8 @@ export class Trace implements IBaseTrace {
       this.debug && console.log("[data]: ", data);
     }, this.sendTimer) as unknown;
   }
-  public pushTraceQueue(data: TraceTypeData | TracePerf) {
-    this.queue.push(this.setTraceData(data));
+  public pushTraceQueue(data: TraceData) {
+    this.queue.push(data);
     this.runSendAsync();
   }
   // 捕获全局错误
@@ -412,6 +427,51 @@ export class Trace implements IBaseTrace {
         perfBeforeSend: options.perfBeforeSend,
       })
     );
+
+    function openIDB() {
+      return new Promise<IDBDatabase>((resolve, reject) => {
+        const request = globalThis.indexedDB?.open("_LOG_SDK_DATABASE_", 1);
+        request.onerror = (event) => {
+          reject(event);
+        };
+        request.onupgradeneeded = (event) => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains("logs")) {
+            db.createObjectStore("logs", { keyPath: "traceId" });
+          }
+          resolve(request.result);
+        };
+        request.onsuccess = (event) => {
+          resolve(request.result);
+        };
+      });
+    }
+
+    // 页面被关闭的时候存储在本地
+    if (globalThis.onbeforeunload) {
+      globalThis.onbeforeunload = async (e) => {
+        try {
+          const db = await openIDB();
+          const store = db.transaction("logs", "readwrite").objectStore("logs");
+          for (const item of traceSdk.traceQueue) {
+            store.add(item);
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      };
+    }
+
+    openIDB().then((db) => {
+      const request = db.transaction("logs", "readonly").objectStore("logs").getAll();
+      request.onsuccess = (e) => {
+        const datas = (e.target as IDBRequest).result as TraceData[];
+        for (const data of datas) {
+          traceSdk.pushTraceQueue(data);
+        }
+      };
+    });
+
     return traceSdk as IBaseTrace;
   }
 }

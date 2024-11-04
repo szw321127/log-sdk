@@ -242,7 +242,7 @@ export function initNetworkInterceptor(instance: IBaseTrace, target: "fetch" | "
         elapsedTime: message.elapsedTime,
         httpType: target,
       };
-      instance.pushTraceQueue(errorData);
+      instance.pushTraceQueue(instance.setTraceData(errorData));
     },
     onBefore: (props: OnBeforeOptions) => {
       instance.saveBreadcrumb({

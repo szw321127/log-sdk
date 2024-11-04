@@ -1,411 +1,434 @@
-var J, O, M, fe, V, he = -1, x = function(e) {
+var J, C, F, he, q, ge = -1, y = function(e) {
   addEventListener("pageshow", function(t) {
-    t.persisted && (he = t.timeStamp, e(t));
+    t.persisted && (ge = t.timeStamp, e(t));
   }, !0);
-}, j = function() {
+}, Q = function() {
   var e = self.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
   if (e && e.responseStart > 0 && e.responseStart < performance.now()) return e;
 }, k = function() {
-  var e = j();
+  var e = Q();
   return e && e.activationStart || 0;
 }, E = function(e, t) {
-  var n = j(), r = "navigate";
-  return he >= 0 ? r = "back-forward-cache" : n && (document.prerendering || k() > 0 ? r = "prerender" : document.wasDiscarded ? r = "restore" : n.type && (r = n.type.replace(/_/g, "-"))), { name: e, value: t === void 0 ? -1 : t, rating: "good", delta: 0, entries: [], id: "v4-".concat(Date.now(), "-").concat(Math.floor(8999999999999 * Math.random()) + 1e12), navigationType: r };
+  var n = Q(), i = "navigate";
+  return ge >= 0 ? i = "back-forward-cache" : n && (document.prerendering || k() > 0 ? i = "prerender" : document.wasDiscarded ? i = "restore" : n.type && (i = n.type.replace(/_/g, "-"))), { name: e, value: t === void 0 ? -1 : t, rating: "good", delta: 0, entries: [], id: "v4-".concat(Date.now(), "-").concat(Math.floor(8999999999999 * Math.random()) + 1e12), navigationType: i };
 }, S = function(e, t, n) {
   try {
     if (PerformanceObserver.supportedEntryTypes.includes(e)) {
-      var r = new PerformanceObserver(function(i) {
+      var i = new PerformanceObserver(function(r) {
         Promise.resolve().then(function() {
-          t(i.getEntries());
+          t(r.getEntries());
         });
       });
-      return r.observe(Object.assign({ type: e, buffered: !0 }, n || {})), r;
+      return i.observe(Object.assign({ type: e, buffered: !0 }, n || {})), i;
     }
   } catch {
   }
-}, R = function(e, t, n, r) {
-  var i, s;
-  return function(u) {
-    t.value >= 0 && (u || r) && ((s = t.value - (i || 0)) || i === void 0) && (i = t.value, t.delta = s, t.rating = function(o, a) {
-      return o > a[1] ? "poor" : o > a[0] ? "needs-improvement" : "good";
+}, R = function(e, t, n, i) {
+  var r, a;
+  return function(s) {
+    t.value >= 0 && (s || i) && ((a = t.value - (r || 0)) || r === void 0) && (r = t.value, t.delta = a, t.rating = function(o, c) {
+      return o > c[1] ? "poor" : o > c[0] ? "needs-improvement" : "good";
     }(t.value, n), e(t));
   };
-}, Q = function(e) {
+}, X = function(e) {
   requestAnimationFrame(function() {
     return requestAnimationFrame(function() {
       return e();
     });
   });
-}, F = function(e) {
+}, M = function(e) {
   document.addEventListener("visibilitychange", function() {
     document.visibilityState === "hidden" && e();
   });
-}, B = function(e) {
+}, K = function(e) {
   var t = !1;
   return function() {
     t || (e(), t = !0);
   };
-}, P = -1, Z = function() {
+}, P = -1, ee = function() {
   return document.visibilityState !== "hidden" || document.prerendering ? 1 / 0 : 0;
 }, W = function(e) {
-  document.visibilityState === "hidden" && P > -1 && (P = e.type === "visibilitychange" ? e.timeStamp : 0, xe());
-}, ee = function() {
+  document.visibilityState === "hidden" && P > -1 && (P = e.type === "visibilitychange" ? e.timeStamp : 0, Ne());
+}, te = function() {
   addEventListener("visibilitychange", W, !0), addEventListener("prerenderingchange", W, !0);
-}, xe = function() {
+}, Ne = function() {
   removeEventListener("visibilitychange", W, !0), removeEventListener("prerenderingchange", W, !0);
-}, X = function() {
-  return P < 0 && (P = Z(), ee(), x(function() {
+}, z = function() {
+  return P < 0 && (P = ee(), te(), y(function() {
     setTimeout(function() {
-      P = Z(), ee();
+      P = ee(), te();
     }, 0);
   })), { get firstHiddenTime() {
     return P;
   } };
-}, D = function(e) {
+}, H = function(e) {
   document.prerendering ? addEventListener("prerenderingchange", function() {
     return e();
   }, !0) : e();
-}, te = [1800, 3e3], pe = function(e, t) {
-  t = t || {}, D(function() {
-    var n, r = X(), i = E("FCP"), s = S("paint", function(u) {
-      u.forEach(function(o) {
-        o.name === "first-contentful-paint" && (s.disconnect(), o.startTime < r.firstHiddenTime && (i.value = Math.max(o.startTime - k(), 0), i.entries.push(o), n(!0)));
+}, ne = [1800, 3e3], pe = function(e, t) {
+  t = t || {}, H(function() {
+    var n, i = z(), r = E("FCP"), a = S("paint", function(s) {
+      s.forEach(function(o) {
+        o.name === "first-contentful-paint" && (a.disconnect(), o.startTime < i.firstHiddenTime && (r.value = Math.max(o.startTime - k(), 0), r.entries.push(o), n(!0)));
       });
     });
-    s && (n = R(e, i, te, t.reportAllChanges), x(function(u) {
-      i = E("FCP"), n = R(e, i, te, t.reportAllChanges), Q(function() {
-        i.value = performance.now() - u.timeStamp, n(!0);
+    a && (n = R(e, r, ne, t.reportAllChanges), y(function(s) {
+      r = E("FCP"), n = R(e, r, ne, t.reportAllChanges), X(function() {
+        r.value = performance.now() - s.timeStamp, n(!0);
       });
     }));
   });
-}, ne = [0.1, 0.25], Ne = function(e, t) {
-  t = t || {}, pe(B(function() {
-    var n, r = E("CLS", 0), i = 0, s = [], u = function(a) {
-      a.forEach(function(f) {
-        if (!f.hadRecentInput) {
-          var l = s[0], H = s[s.length - 1];
-          i && f.startTime - H.startTime < 1e3 && f.startTime - l.startTime < 5e3 ? (i += f.value, s.push(f)) : (i = f.value, s = [f]);
+}, re = [0.1, 0.25], Le = function(e, t) {
+  t = t || {}, pe(K(function() {
+    var n, i = E("CLS", 0), r = 0, a = [], s = function(c) {
+      c.forEach(function(d) {
+        if (!d.hadRecentInput) {
+          var l = a[0], $ = a[a.length - 1];
+          r && d.startTime - $.startTime < 1e3 && d.startTime - l.startTime < 5e3 ? (r += d.value, a.push(d)) : (r = d.value, a = [d]);
         }
-      }), i > r.value && (r.value = i, r.entries = s, n());
-    }, o = S("layout-shift", u);
-    o && (n = R(e, r, ne, t.reportAllChanges), F(function() {
-      u(o.takeRecords()), n(!0);
-    }), x(function() {
-      i = 0, r = E("CLS", 0), n = R(e, r, ne, t.reportAllChanges), Q(function() {
+      }), r > i.value && (i.value = r, i.entries = a, n());
+    }, o = S("layout-shift", s);
+    o && (n = R(e, i, re, t.reportAllChanges), M(function() {
+      s(o.takeRecords()), n(!0);
+    }), y(function() {
+      r = 0, i = E("CLS", 0), n = R(e, i, re, t.reportAllChanges), X(function() {
         return n();
       });
     }), setTimeout(n, 0));
   }));
-}, ge = 0, K = 1 / 0, $ = 0, ye = function(e) {
+}, me = 0, G = 1 / 0, _ = 0, Pe = function(e) {
   e.forEach(function(t) {
-    t.interactionId && (K = Math.min(K, t.interactionId), $ = Math.max($, t.interactionId), ge = $ ? ($ - K) / 7 + 1 : 0);
+    t.interactionId && (G = Math.min(G, t.interactionId), _ = Math.max(_, t.interactionId), me = _ ? (_ - G) / 7 + 1 : 0);
   });
-}, me = function() {
-  return J ? ge : performance.interactionCount || 0;
-}, Le = function() {
-  "interactionCount" in performance || J || (J = S("event", ye, { type: "event", buffered: !0, durationThreshold: 0 }));
-}, b = [], _ = /* @__PURE__ */ new Map(), Ee = 0, Pe = function() {
-  var e = Math.min(b.length - 1, Math.floor((me() - Ee) / 50));
-  return b[e];
-}, Se = [], Ae = function(e) {
-  if (Se.forEach(function(i) {
-    return i(e);
+}, Ee = function() {
+  return J ? me : performance.interactionCount || 0;
+}, Se = function() {
+  "interactionCount" in performance || J || (J = S("event", Pe, { type: "event", buffered: !0, durationThreshold: 0 }));
+}, v = [], V = /* @__PURE__ */ new Map(), Re = 0, we = function() {
+  var e = Math.min(v.length - 1, Math.floor((Ee() - Re) / 50));
+  return v[e];
+}, Ae = [], Ue = function(e) {
+  if (Ae.forEach(function(r) {
+    return r(e);
   }), e.interactionId || e.entryType === "first-input") {
-    var t = b[b.length - 1], n = _.get(e.interactionId);
-    if (n || b.length < 10 || e.duration > t.latency) {
+    var t = v[v.length - 1], n = V.get(e.interactionId);
+    if (n || v.length < 10 || e.duration > t.latency) {
       if (n) e.duration > n.latency ? (n.entries = [e], n.latency = e.duration) : e.duration === n.latency && e.startTime === n.entries[0].startTime && n.entries.push(e);
       else {
-        var r = { id: e.interactionId, latency: e.duration, entries: [e] };
-        _.set(r.id, r), b.push(r);
+        var i = { id: e.interactionId, latency: e.duration, entries: [e] };
+        V.set(i.id, i), v.push(i);
       }
-      b.sort(function(i, s) {
-        return s.latency - i.latency;
-      }), b.length > 10 && b.splice(10).forEach(function(i) {
-        return _.delete(i.id);
+      v.sort(function(r, a) {
+        return a.latency - r.latency;
+      }), v.length > 10 && v.splice(10).forEach(function(r) {
+        return V.delete(r.id);
       });
     }
   }
-}, Re = function(e) {
+}, be = function(e) {
   var t = self.requestIdleCallback || self.setTimeout, n = -1;
-  return e = B(e), document.visibilityState === "hidden" ? e() : (n = t(e), F(e)), n;
-}, re = [200, 500], Ue = function(e, t) {
-  "PerformanceEventTiming" in self && "interactionId" in PerformanceEventTiming.prototype && (t = t || {}, D(function() {
+  return e = K(e), document.visibilityState === "hidden" ? e() : (n = t(e), M(e)), n;
+}, ie = [200, 500], De = function(e, t) {
+  "PerformanceEventTiming" in self && "interactionId" in PerformanceEventTiming.prototype && (t = t || {}, H(function() {
     var n;
-    Le();
-    var r, i = E("INP"), s = function(o) {
-      Re(function() {
-        o.forEach(Ae);
-        var a = Pe();
-        a && a.latency !== i.value && (i.value = a.latency, i.entries = a.entries, r());
+    Se();
+    var i, r = E("INP"), a = function(o) {
+      be(function() {
+        o.forEach(Ue);
+        var c = we();
+        c && c.latency !== r.value && (r.value = c.latency, r.entries = c.entries, i());
       });
-    }, u = S("event", s, { durationThreshold: (n = t.durationThreshold) !== null && n !== void 0 ? n : 40 });
-    r = R(e, i, re, t.reportAllChanges), u && (u.observe({ type: "first-input", buffered: !0 }), F(function() {
-      s(u.takeRecords()), r(!0);
-    }), x(function() {
-      Ee = me(), b.length = 0, _.clear(), i = E("INP"), r = R(e, i, re, t.reportAllChanges);
+    }, s = S("event", a, { durationThreshold: (n = t.durationThreshold) !== null && n !== void 0 ? n : 40 });
+    i = R(e, r, ie, t.reportAllChanges), s && (s.observe({ type: "first-input", buffered: !0 }), M(function() {
+      a(s.takeRecords()), i(!0);
+    }), y(function() {
+      Re = Ee(), v.length = 0, V.clear(), r = E("INP"), i = R(e, r, ie, t.reportAllChanges);
     }));
   }));
-}, ie = [2500, 4e3], G = {}, we = function(e, t) {
-  t = t || {}, D(function() {
-    var n, r = X(), i = E("LCP"), s = function(a) {
-      t.reportAllChanges || (a = a.slice(-1)), a.forEach(function(f) {
-        f.startTime < r.firstHiddenTime && (i.value = Math.max(f.startTime - k(), 0), i.entries = [f], n());
+}, oe = [2500, 4e3], j = {}, Fe = function(e, t) {
+  t = t || {}, H(function() {
+    var n, i = z(), r = E("LCP"), a = function(c) {
+      t.reportAllChanges || (c = c.slice(-1)), c.forEach(function(d) {
+        d.startTime < i.firstHiddenTime && (r.value = Math.max(d.startTime - k(), 0), r.entries = [d], n());
       });
-    }, u = S("largest-contentful-paint", s);
-    if (u) {
-      n = R(e, i, ie, t.reportAllChanges);
-      var o = B(function() {
-        G[i.id] || (s(u.takeRecords()), u.disconnect(), G[i.id] = !0, n(!0));
+    }, s = S("largest-contentful-paint", a);
+    if (s) {
+      n = R(e, r, oe, t.reportAllChanges);
+      var o = K(function() {
+        j[r.id] || (a(s.takeRecords()), s.disconnect(), j[r.id] = !0, n(!0));
       });
-      ["keydown", "click"].forEach(function(a) {
-        addEventListener(a, function() {
-          return Re(o);
+      ["keydown", "click"].forEach(function(c) {
+        addEventListener(c, function() {
+          return be(o);
         }, !0);
-      }), F(o), x(function(a) {
-        i = E("LCP"), n = R(e, i, ie, t.reportAllChanges), Q(function() {
-          i.value = performance.now() - a.timeStamp, G[i.id] = !0, n(!0);
+      }), M(o), y(function(c) {
+        r = E("LCP"), n = R(e, r, oe, t.reportAllChanges), X(function() {
+          r.value = performance.now() - c.timeStamp, j[r.id] = !0, n(!0);
         });
       });
     }
   });
-}, oe = [800, 1800], Me = function e(t) {
-  document.prerendering ? D(function() {
+}, se = [800, 1800], Me = function e(t) {
+  document.prerendering ? H(function() {
     return e(t);
   }) : document.readyState !== "complete" ? addEventListener("load", function() {
     return e(t);
   }, !0) : setTimeout(t, 0);
-}, Fe = function(e, t) {
+}, He = function(e, t) {
   t = t || {};
-  var n = E("TTFB"), r = R(e, n, oe, t.reportAllChanges);
+  var n = E("TTFB"), i = R(e, n, se, t.reportAllChanges);
   Me(function() {
-    var i = j();
-    i && (n.value = Math.max(i.responseStart - k(), 0), n.entries = [i], r(!0), x(function() {
-      n = E("TTFB", 0), (r = R(e, n, oe, t.reportAllChanges))(!0);
+    var r = Q();
+    r && (n.value = Math.max(r.responseStart - k(), 0), n.entries = [r], i(!0), y(function() {
+      n = E("TTFB", 0), (i = R(e, n, se, t.reportAllChanges))(!0);
     }));
   });
-}, A = { passive: !0, capture: !0 }, De = /* @__PURE__ */ new Date(), se = function(e, t) {
-  O || (O = t, M = e, fe = /* @__PURE__ */ new Date(), be(removeEventListener), ve());
+}, w = { passive: !0, capture: !0 }, $e = /* @__PURE__ */ new Date(), ae = function(e, t) {
+  C || (C = t, F = e, he = /* @__PURE__ */ new Date(), Te(removeEventListener), ve());
 }, ve = function() {
-  if (M >= 0 && M < fe - De) {
-    var e = { entryType: "first-input", name: O.type, target: O.target, cancelable: O.cancelable, startTime: O.timeStamp, processingStart: O.timeStamp + M };
-    V.forEach(function(t) {
+  if (F >= 0 && F < he - $e) {
+    var e = { entryType: "first-input", name: C.type, target: C.target, cancelable: C.cancelable, startTime: C.timeStamp, processingStart: C.timeStamp + F };
+    q.forEach(function(t) {
       t(e);
-    }), V = [];
+    }), q = [];
   }
-}, He = function(e) {
+}, _e = function(e) {
   if (e.cancelable) {
     var t = (e.timeStamp > 1e12 ? /* @__PURE__ */ new Date() : performance.now()) - e.timeStamp;
-    e.type == "pointerdown" ? function(n, r) {
-      var i = function() {
-        se(n, r), u();
+    e.type == "pointerdown" ? function(n, i) {
+      var r = function() {
+        ae(n, i), s();
+      }, a = function() {
+        s();
       }, s = function() {
-        u();
-      }, u = function() {
-        removeEventListener("pointerup", i, A), removeEventListener("pointercancel", s, A);
+        removeEventListener("pointerup", r, w), removeEventListener("pointercancel", a, w);
       };
-      addEventListener("pointerup", i, A), addEventListener("pointercancel", s, A);
-    }(t, e) : se(t, e);
+      addEventListener("pointerup", r, w), addEventListener("pointercancel", a, w);
+    }(t, e) : ae(t, e);
   }
-}, be = function(e) {
+}, Te = function(e) {
   ["mousedown", "keydown", "touchstart", "pointerdown"].forEach(function(t) {
-    return e(t, He, A);
+    return e(t, _e, w);
   });
-}, ae = [100, 300], $e = function(e, t) {
-  t = t || {}, D(function() {
-    var n, r = X(), i = E("FID"), s = function(a) {
-      a.startTime < r.firstHiddenTime && (i.value = a.processingStart - a.startTime, i.entries.push(a), n(!0));
-    }, u = function(a) {
-      a.forEach(s);
-    }, o = S("first-input", u);
-    n = R(e, i, ae, t.reportAllChanges), o && (F(B(function() {
-      u(o.takeRecords()), o.disconnect();
-    })), x(function() {
-      var a;
-      i = E("FID"), n = R(e, i, ae, t.reportAllChanges), V = [], M = -1, O = null, be(addEventListener), a = s, V.push(a), ve();
+}, ce = [100, 300], Ve = function(e, t) {
+  t = t || {}, H(function() {
+    var n, i = z(), r = E("FID"), a = function(c) {
+      c.startTime < i.firstHiddenTime && (r.value = c.processingStart - c.startTime, r.entries.push(c), n(!0));
+    }, s = function(c) {
+      c.forEach(a);
+    }, o = S("first-input", s);
+    n = R(e, r, ce, t.reportAllChanges), o && (M(K(function() {
+      s(o.takeRecords()), o.disconnect();
+    })), y(function() {
+      var c;
+      r = E("FID"), n = R(e, r, ce, t.reportAllChanges), q = [], F = -1, C = null, Te(addEventListener), c = a, q.push(c), ve();
     }));
   });
 };
-const _e = ["FCP", "TTFB", "LCP", "CLS", "FID", "INP"], Ve = (e, t) => +(Math.round(+(e + "e" + t)) + "e-" + t);
-function We(e) {
-  const t = _e.includes(e.name);
+const qe = ["FCP", "TTFB", "LCP", "CLS", "FID", "INP"], We = (e, t) => +(Math.round(+(e + "e" + t)) + "e-" + t);
+function Be(e) {
+  const t = qe.includes(e.name);
   return {
-    [e.name]: t ? Ve(e.value, e.name === "CLS" ? 4 : 0) : e.value,
+    [e.name]: t ? We(e.value, e.name === "CLS" ? 4 : 0) : e.value,
     [`${e.name}Rating`]: e.rating
   };
 }
-const qe = (e) => {
-  we(e), $e(e), Ne(e), Fe(e), Ue(e), pe(e);
+const ke = (e) => {
+  Fe(e), Ve(e), Le(e), He(e), De(e), pe(e);
 };
-function ke() {
+function Ke() {
   return `v1-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
 }
-function Be(...e) {
-  let t = "log-sdk", [n, r] = e;
-  typeof n == "object" && (t = n.content || t, r = n);
-  const i = document.createElement("canvas"), s = i.getContext("2d");
-  if (!s) return;
-  s.textBaseline = (r == null ? void 0 : r.textBaseline) ?? "top", s.font = (r == null ? void 0 : r.font) ?? "14px 'Arial'", s.fillStyle = (r == null ? void 0 : r.reactStyle) ?? "#f60", s.fillRect(10, 10, 100, 20), s.fillStyle = (r == null ? void 0 : r.contentStyle) ?? "#069", s.fillText(t, 2, 15);
-  const u = i.toDataURL().replace("data:image/png;base64,", ""), o = globalThis.atob(u);
-  return Ke(o.slice(-16, -12));
+function Ge(...e) {
+  let t = "log-sdk", [n, i] = e;
+  typeof n == "object" && (t = n.content || t, i = n);
+  const r = document.createElement("canvas"), a = r.getContext("2d");
+  if (!a) return;
+  a.textBaseline = (i == null ? void 0 : i.textBaseline) ?? "top", a.font = (i == null ? void 0 : i.font) ?? "14px 'Arial'", a.fillStyle = (i == null ? void 0 : i.reactStyle) ?? "#f60", a.fillRect(10, 10, 100, 20), a.fillStyle = (i == null ? void 0 : i.contentStyle) ?? "#069", a.fillText(t, 2, 15);
+  const s = r.toDataURL().replace("data:image/png;base64,", ""), o = globalThis.atob(s);
+  return je(o.slice(-16, -12));
 }
-const Ke = (e) => {
+const je = (e) => {
   let t = "", n = null;
   e += "";
-  for (let r = 0, i = e.length; r < i; r++)
-    n = e.charCodeAt(r).toString(16), t += n.length < 2 ? "0" + n : n;
+  for (let i = 0, r = e.length; i < r; i++)
+    n = e.charCodeAt(i).toString(16), t += n.length < 2 ? "0" + n : n;
   return t;
-}, z = typeof Buffer == "function";
+}, Y = typeof Buffer == "function";
 typeof TextDecoder == "function" && new TextDecoder();
-const ue = typeof TextEncoder == "function" ? new TextEncoder() : void 0, Ge = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=", U = Array.prototype.slice.call(Ge);
+const ue = typeof TextEncoder == "function" ? new TextEncoder() : void 0, Je = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=", A = Array.prototype.slice.call(Je);
 ((e) => {
   let t = {};
-  return e.forEach((n, r) => t[n] = r), t;
-})(U);
-const v = String.fromCharCode.bind(String);
+  return e.forEach((n, i) => t[n] = i), t;
+})(A);
+const b = String.fromCharCode.bind(String);
 typeof Uint8Array.from == "function" && Uint8Array.from.bind(Uint8Array);
-const Je = (e) => e.replace(/=/g, "").replace(/[+\/]/g, (t) => t == "+" ? "-" : "_"), je = (e) => {
-  let t, n, r, i, s = "";
-  const u = e.length % 3;
+const Qe = (e) => e.replace(/=/g, "").replace(/[+\/]/g, (t) => t == "+" ? "-" : "_"), Xe = (e) => {
+  let t, n, i, r, a = "";
+  const s = e.length % 3;
   for (let o = 0; o < e.length; ) {
-    if ((n = e.charCodeAt(o++)) > 255 || (r = e.charCodeAt(o++)) > 255 || (i = e.charCodeAt(o++)) > 255)
+    if ((n = e.charCodeAt(o++)) > 255 || (i = e.charCodeAt(o++)) > 255 || (r = e.charCodeAt(o++)) > 255)
       throw new TypeError("invalid character found");
-    t = n << 16 | r << 8 | i, s += U[t >> 18 & 63] + U[t >> 12 & 63] + U[t >> 6 & 63] + U[t & 63];
+    t = n << 16 | i << 8 | r, a += A[t >> 18 & 63] + A[t >> 12 & 63] + A[t >> 6 & 63] + A[t & 63];
   }
-  return u ? s.slice(0, u - 3) + "===".substring(u) : s;
-}, Ie = typeof btoa == "function" ? (e) => btoa(e) : z ? (e) => Buffer.from(e, "binary").toString("base64") : je, Qe = z ? (e) => Buffer.from(e).toString("base64") : (e) => {
+  return s ? a.slice(0, s - 3) + "===".substring(s) : a;
+}, Ie = typeof btoa == "function" ? (e) => btoa(e) : Y ? (e) => Buffer.from(e, "binary").toString("base64") : Xe, ze = Y ? (e) => Buffer.from(e).toString("base64") : (e) => {
   let n = [];
-  for (let r = 0, i = e.length; r < i; r += 4096)
-    n.push(v.apply(null, e.subarray(r, r + 4096)));
+  for (let i = 0, r = e.length; i < r; i += 4096)
+    n.push(b.apply(null, e.subarray(i, i + 4096)));
   return Ie(n.join(""));
-}, Xe = (e) => {
+}, Ye = (e) => {
   if (e.length < 2) {
     var t = e.charCodeAt(0);
-    return t < 128 ? e : t < 2048 ? v(192 | t >>> 6) + v(128 | t & 63) : v(224 | t >>> 12 & 15) + v(128 | t >>> 6 & 63) + v(128 | t & 63);
+    return t < 128 ? e : t < 2048 ? b(192 | t >>> 6) + b(128 | t & 63) : b(224 | t >>> 12 & 15) + b(128 | t >>> 6 & 63) + b(128 | t & 63);
   } else {
     var t = 65536 + (e.charCodeAt(0) - 55296) * 1024 + (e.charCodeAt(1) - 56320);
-    return v(240 | t >>> 18 & 7) + v(128 | t >>> 12 & 63) + v(128 | t >>> 6 & 63) + v(128 | t & 63);
+    return b(240 | t >>> 18 & 7) + b(128 | t >>> 12 & 63) + b(128 | t >>> 6 & 63) + b(128 | t & 63);
   }
-}, ze = /[\uD800-\uDBFF][\uDC00-\uDFFFF]|[^\x00-\x7F]/g, Ye = (e) => e.replace(ze, Xe), ce = z ? (e) => Buffer.from(e, "utf8").toString("base64") : ue ? (e) => Qe(ue.encode(e)) : (e) => Ie(Ye(e)), T = (e, t = !1) => t ? Je(ce(e)) : ce(e);
+}, Ze = /[\uD800-\uDBFF][\uDC00-\uDFFFF]|[^\x00-\x7F]/g, et = (e) => e.replace(Ze, Ye), de = Y ? (e) => Buffer.from(e, "utf8").toString("base64") : ue ? (e) => ze(ue.encode(e)) : (e) => Ie(et(e)), O = (e, t = !1) => t ? Qe(de(e)) : de(e);
 function le(e, t) {
-  return new Promise((n, r) => {
-    const i = e.indexOf("?") === -1 ? "?" : "&", s = T(ot(t)), u = `${e}${i}data=${encodeURIComponent(s)}`;
+  return new Promise((n, i) => {
+    const r = e.indexOf("?") === -1 ? "?" : "&", a = O(Ce(t)), s = `${e}${r}data=${encodeURIComponent(a)}`;
     let o = new Image();
-    o.src = u, o.onload = function() {
+    o.src = s, o.onload = function() {
       console.log("Tracking data sent successfully!"), n(), o = null;
-    }, o.onerror = function(a) {
-      console.error("Failed to send tracking data."), r(a), o = null;
+    }, o.onerror = function(c) {
+      console.error("Failed to send tracking data."), i(c), o = null;
     };
   });
 }
-const h = () => Date.now(), Ze = (e) => e instanceof HTMLScriptElement || e instanceof HTMLLinkElement || e instanceof HTMLImageElement || e instanceof HTMLVideoElement || e instanceof HTMLAudioElement;
-function y(e) {
+function tt(e, t) {
+  if (!(typeof navigator > "u"))
+    return navigator.sendBeacon && navigator.sendBeacon(e, JSON.stringify(t)), Promise.resolve();
+}
+function nt(e, t) {
+  return new Promise((n, i) => {
+    const r = new XMLHttpRequest();
+    r.open("post", e), r.setRequestHeader("Content-Type", "application/json;charset=UTF-8"), r.withCredentials = !0, r.send(Ce(t)), r.addEventListener("load", (a) => {
+      const s = a.target;
+      if (!(s.status >= 200 && s.status < 300))
+        return i(a);
+      n();
+    });
+  });
+}
+function rt(e, t) {
+  return fetch(e, {
+    method: "POST",
+    body: JSON.stringify(t),
+    headers: { "Content-Type": "application/json;charset=UTF-8" },
+    credentials: "include"
+  });
+}
+const h = () => Date.now(), it = (e) => e instanceof HTMLScriptElement || e instanceof HTMLLinkElement || e instanceof HTMLImageElement || e instanceof HTMLVideoElement || e instanceof HTMLAudioElement;
+function N(e) {
   let t = 0;
   if (e.length === 0) return t;
   for (let n = 0; n < e.length; n++) {
-    const r = e.charCodeAt(n);
-    t = (t << 5) - t + r, t |= 0;
+    const i = e.charCodeAt(n);
+    t = (t << 5) - t + i, t |= 0;
   }
   return t;
 }
-function et(e) {
+function ot(e) {
   switch (e) {
-    case c.JAVASCRIPT:
-    case c.UNKNOWN:
-    case c.UNKNOWN_FUNCTION:
-    case c.REACT:
-    case c.VUE:
+    case u.JAVASCRIPT:
+    case u.UNKNOWN:
+    case u.UNKNOWN_FUNCTION:
+    case u.REACT:
+    case u.VUE:
       return m.CODE_ERROR;
-    case c.PROMISE:
+    case u.PROMISE:
       return m.UNHANDLEDREJECTION;
-    case c.HTTP:
+    case u.HTTP:
       return m.FETCH;
-    case c.PERF:
-    case c.LOG:
+    case u.PERF:
+    case u.LOG:
       return m.CONSOLE;
-    case c.RESOURCE:
+    case u.RESOURCE:
       return m.RESOURCE;
-    case c.ROUTE:
+    case u.ROUTE:
       return m.ROUTE;
     default:
       return m.CUSTOMER;
   }
 }
-function tt(e) {
+function st(e) {
   switch (e) {
-    case c.JAVASCRIPT:
-    case c.UNKNOWN:
-    case c.UNKNOWN_FUNCTION:
-      return g.Exception;
-    case c.REACT:
-    case c.VUE:
-      return g.Lifecycle;
-    case c.PROMISE:
-      return g.Exception;
-    case c.HTTP:
-      return g.Http;
-    case c.PERF:
-    case c.LOG:
-      return g.Debug;
-    case c.RESOURCE:
-      return g.Http;
-    case c.ROUTE:
-      return g.Lifecycle;
+    case u.JAVASCRIPT:
+    case u.UNKNOWN:
+    case u.UNKNOWN_FUNCTION:
+      return p.Exception;
+    case u.REACT:
+    case u.VUE:
+      return p.Lifecycle;
+    case u.PROMISE:
+      return p.Exception;
+    case u.HTTP:
+      return p.Http;
+    case u.PERF:
+    case u.LOG:
+      return p.Debug;
+    case u.RESOURCE:
+      return p.Http;
+    case u.ROUTE:
+      return p.Lifecycle;
   }
 }
-function nt(e) {
+function at(e) {
   switch (e) {
-    case c.PROMISE:
-    case c.UNKNOWN:
-    case c.UNKNOWN_FUNCTION:
-    case c.JAVASCRIPT:
-      return I.CODE_ERROR;
-    case c.REACT:
-    case c.VUE:
-    case c.ROUTE:
-      return I.EVENT;
-    case c.PERF:
-      return I.PERF;
-    case c.HTTP:
-      return I.FETCH;
-    case c.RESOURCE:
-      return I.RESOURCE;
+    case u.PROMISE:
+    case u.UNKNOWN:
+    case u.UNKNOWN_FUNCTION:
+    case u.JAVASCRIPT:
+      return T.CODE_ERROR;
+    case u.REACT:
+    case u.VUE:
+    case u.ROUTE:
+      return T.EVENT;
+    case u.PERF:
+      return T.PERF;
+    case u.HTTP:
+      return T.FETCH;
+    case u.RESOURCE:
+      return T.RESOURCE;
     default:
-      return I.CUSTOMER;
+      return T.CUSTOMER;
   }
 }
-function rt(e) {
-  let t = C.info;
-  return (e.LCPRating === p.POOR || e.FIDRating === p.POOR || e.FCPRating === p.POOR || e.TTFBRating === p.POOR || e.CLSRating === p.POOR || e.INPRating === p.POOR) && (t = C.error), (e.LCPRating === p.NEEDS_IMPROVEMENT || e.CLSRating === p.NEEDS_IMPROVEMENT || e.FCPRating === p.NEEDS_IMPROVEMENT || e.FIDRating === p.NEEDS_IMPROVEMENT || e.INPRating === p.NEEDS_IMPROVEMENT || e.TTFBRating === p.NEEDS_IMPROVEMENT) && (t = C.warn), t;
+function ct(e) {
+  let t = I.info;
+  return (e.LCPRating === g.POOR || e.FIDRating === g.POOR || e.FCPRating === g.POOR || e.TTFBRating === g.POOR || e.CLSRating === g.POOR || e.INPRating === g.POOR) && (t = I.error), (e.LCPRating === g.NEEDS_IMPROVEMENT || e.CLSRating === g.NEEDS_IMPROVEMENT || e.FCPRating === g.NEEDS_IMPROVEMENT || e.FIDRating === g.NEEDS_IMPROVEMENT || e.INPRating === g.NEEDS_IMPROVEMENT || e.TTFBRating === g.NEEDS_IMPROVEMENT) && (t = I.warn), t;
 }
-function it(e) {
+function ut(e) {
   switch (e) {
-    case d.High:
-    case d.Critical:
-    case d.Error:
-      return C.error;
-    case d.Warning:
-      return C.warn;
-    case d.Debug:
-    case d.Low:
-      return C.debug;
+    case f.High:
+    case f.Critical:
+    case f.Error:
+      return I.error;
+    case f.Warning:
+      return I.warn;
+    case f.Debug:
+    case f.Low:
+      return I.debug;
     default:
-      return C.info;
+      return I.info;
   }
 }
-function de(e, t) {
+function fe(e, t) {
   return {
     appId: e.appId,
     pagePath: globalThis.location.pathname,
     onError: (n) => {
       e.debug && console.log("[onFetchError] message: ", n);
-      const i = {
+      const r = {
         ...{
-          dataId: y(`${n.url}-${n.method}-${n.status}-${n.statusText}`),
+          dataId: N(`${n.url}-${n.method}-${n.status}-${n.statusText}`),
           name: `${t}-error`,
-          level: d.Critical,
+          level: f.Critical,
           message: "",
           time: h(),
-          type: c.HTTP
+          type: u.HTTP
         },
         url: n.url,
         status: n.status,
@@ -415,14 +438,14 @@ function de(e, t) {
         elapsedTime: n.elapsedTime,
         httpType: t
       };
-      e.pushTraceQueue(i);
+      e.pushTraceQueue(e.setTraceData(r));
     },
     onBefore: (n) => {
       e.saveBreadcrumb({
         name: t,
-        level: d.Normal,
+        level: f.Normal,
         type: m.FETCH,
-        category: g.Http,
+        category: p.Http,
         message: n.url,
         time: h(),
         request: {
@@ -435,9 +458,9 @@ function de(e, t) {
     onAfter: (n) => {
       e.saveBreadcrumb({
         name: t,
-        level: d.Normal,
+        level: f.Normal,
         type: m.FETCH,
-        category: g.Http,
+        category: p.Http,
         message: n.status + " " + n.statusText,
         time: h(),
         response: {
@@ -448,39 +471,39 @@ function de(e, t) {
     }
   };
 }
-function q() {
+function B() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(e) {
     var t = Math.random() * 16 | 0, n = e == "x" ? t : t & 3 | 8;
     return n.toString(16);
   });
 }
-function ot(e) {
-  const t = /* @__PURE__ */ new Set(), n = JSON.stringify(e, function(r, i) {
-    return t.has(i) ? "" : (typeof i == "object" && t.add(i), i);
+function Ce(e) {
+  const t = /* @__PURE__ */ new Set(), n = JSON.stringify(e, function(i, r) {
+    return t.has(r) ? "" : (typeof r == "object" && t.add(r), r);
   });
   return t.clear(), n;
 }
-function Ce({ appId: e, herf: t, pagePath: n }) {
-  const r = q(), i = q(), s = "v1.0.0", u = 1, o = String(T(r)), a = String(T(i)), f = 1, l = String(T(e)), H = String(T(s)), Oe = String(T(n)), Te = String(T(t));
-  return `${u}-${o}-${a}-${f}-${l}-${H}-${Oe}-${Te}`;
+function Oe({ appId: e, herf: t, pagePath: n }) {
+  const i = B(), r = B(), a = "v1.0.0", s = 1, o = String(O(i)), c = String(O(r)), d = 1, l = String(O(e)), $ = String(O(a)), ye = String(O(n)), xe = String(O(t));
+  return `${s}-${o}-${c}-${d}-${l}-${$}-${ye}-${xe}`;
 }
-function st() {
+function dt() {
   const e = navigator.userAgent || navigator.vendor || globalThis.opera;
   return /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(e) ? L.MOBILE : /Chrome|Firefox|Safari|Opera|IE|Edge/i.test(e) && !/Mobile/i.test(e) ? L.PC : /Version\/[\d\.]+.*Chrome/.test(e) ? L.WEBVIEW : /miniProgram/i.test(e) ? L.MINI_PROGRAM : L.UNKNOWN;
 }
-function at() {
+function lt() {
   const e = navigator.userAgent || navigator.vendor || globalThis.opera;
-  return /Android/i.test(e) ? w.ANDROID_H5 : /iPhone|iPad|iPod/i.test(e) ? w.IOS_H5 : /Chrome|Firefox|Safari|Opera|IE|Edge/i.test(e) ? w.BROWSER_H5 : w.PC_H5;
+  return /Android/i.test(e) ? U.ANDROID_H5 : /iPhone|iPad|iPod/i.test(e) ? U.IOS_H5 : /Chrome|Firefox|Safari|Opera|IE|Edge/i.test(e) ? U.BROWSER_H5 : U.PC_H5;
 }
-class Y {
+class Z {
   constructor(t) {
     this.sendTimer = 1e3, this.perfData = {
       id: ""
-    }, this.dsn = "", this.queue = [], this.resources = [], this.userInfo = {}, this.debug = !1, this.breadcrumb = [], this.userAgent = navigator == null ? void 0 : navigator.userAgent, this.browserType = st(), this.clientType = at(), this.fpId = "", this.appId = "", this.pageId = "", this.maxBreadcrumbs = 10, this.debug = !!t.debug, this.maxBreadcrumbs = t.maxBreadcrumbs || 10, this.pageId = q(), this.dsn = t.dsn || globalThis.location.origin, this.appId = t.appId, this.fpId = Be("TraceCourse"), this.perfData = {
-      id: ke()
+    }, this.dsn = "", this.queue = [], this.resources = [], this.userInfo = {}, this.sendType = D.img, this.debug = !1, this.breadcrumb = [], this.userAgent = navigator == null ? void 0 : navigator.userAgent, this.browserType = dt(), this.clientType = lt(), this.fpId = "", this.appId = "", this.pageId = "", this.maxBreadcrumbs = 10, this.debug = !!t.debug, this.maxBreadcrumbs = t.maxBreadcrumbs || 10, this.pageId = B(), this.dsn = t.dsn || globalThis.location.origin, this.appId = t.appId, this.fpId = Ge("TraceCourse"), this.perfData = {
+      id: Ke()
     }, this.observer = new PerformanceObserver((n) => {
-      n.getEntries().forEach((r) => {
-        this.debug && console.debug(`name    : ${r.name}`), this.debug && console.debug(`type    : ${r.entryType}`), this.debug && console.debug(`duration: ${r.duration}`), r.entryType === "resource" && this.handleObserverResource(r);
+      n.getEntries().forEach((i) => {
+        this.debug && console.debug(`name    : ${i.name}`), this.debug && console.debug(`type    : ${i.entryType}`), this.debug && console.debug(`duration: ${i.duration}`), i.entryType === "resource" && this.handleObserverResource(i);
       });
     });
   }
@@ -494,86 +517,94 @@ class Y {
         {
           name: "customer-log",
           level: t.level,
-          type: et(t.type),
-          category: tt(t.type),
+          type: ot(t.type),
+          category: st(t.type),
           message: t.message,
           time: h()
         },
         t
       )
-    ), this.debug && console.debug(`log: ${JSON.stringify(t)}`), this.send(t);
+    ), this.debug && console.debug(`log: ${JSON.stringify(t)}`), this.send(this.setTraceData(t));
   }
   send(t) {
-    const n = this.setTraceData(t);
-    return le(this.dsn, n);
+    switch (this.sendType) {
+      case D.beacon:
+        return tt(this.dsn, t);
+      case D.fetch:
+        return rt(this.dsn, t);
+      case D.xhr:
+        return nt(this.dsn, t);
+      default:
+        return le(this.dsn, t);
+    }
   }
   setTraceData(t) {
-    var o, a, f, l;
-    let n = I.CONSOLE, r = C.debug, i, s;
-    t.dataId && (n = nt(t.type), r = it(t.level), i = t), t.id && (n = I.PERF, r = rt(t), s = t);
-    const u = {
+    var o, c, d, l;
+    let n = T.CONSOLE, i = I.debug, r, a;
+    t.dataId && (n = at(t.type), i = ut(t.level), r = t), t.id && (n = T.PERF, i = ct(t), a = t);
+    const s = {
       type: n,
-      level: r,
+      level: i,
       createdAt: h(),
       updatedAt: h(),
-      data: i,
-      perf: s,
+      data: r,
+      perf: a,
       breadcrumbs: this.breadcrumb,
-      traceId: q(),
+      traceId: B(),
       ua: this.userAgent,
       browserType: this.browserType,
       fpId: this.fpId,
       uid: (o = this.userInfo) == null ? void 0 : o.uid,
-      userName: (a = this.userInfo) == null ? void 0 : a.userName,
-      email: (f = this.userInfo) == null ? void 0 : f.email,
+      userName: (c = this.userInfo) == null ? void 0 : c.userName,
+      email: (d = this.userInfo) == null ? void 0 : d.email,
       phone: (l = this.userInfo) == null ? void 0 : l.phone,
       appId: this.appId,
       clientType: this.clientType,
       url: document.URL,
       pid: this.pageId
     };
-    return this.debug && console.log("[setTraceData]traceData: ", u), u;
+    return this.debug && console.log("[setTraceData]traceData: ", s), s;
   }
   saveError(t) {
-    const n = t.target || t.srcElement, r = Ze(n);
-    let i, s;
-    if (!r)
-      i = {
+    const n = t.target || t.srcElement, i = it(n);
+    let r, a;
+    if (!i)
+      r = {
         dataId: -1,
         name: "script-error",
-        level: d.Error,
+        level: f.Error,
         message: t.message,
         time: h(),
-        type: c.JAVASCRIPT,
+        type: u.JAVASCRIPT,
         stack: t.error.stack
-      }, s = {
+      }, a = {
         name: t.error.name,
         type: m.CODE_ERROR,
-        category: g.Exception,
-        level: d.Error,
+        category: p.Exception,
+        level: f.Error,
         message: t.message,
         stack: t.error.stack,
         time: h()
       };
     else {
-      const u = n.nodeName, o = n.getAttribute("src") || n.getAttribute("href");
-      i = {
-        dataId: y(`${u}${t.message}${o}`),
+      const s = n.nodeName, o = n.getAttribute("src") || n.getAttribute("href");
+      r = {
+        dataId: N(`${s}${t.message}${o}`),
         name: "resource-load-error",
-        level: d.Error,
+        level: f.Error,
         message: t.message,
         time: h(),
-        type: c.RESOURCE
-      }, s = {
-        name: i.name,
+        type: u.RESOURCE
+      }, a = {
+        name: r.name,
         type: m.RESOURCE,
-        category: g.Exception,
-        level: d.Warning,
+        category: p.Exception,
+        level: f.Warning,
         message: t.message,
         time: h()
       };
     }
-    this.resources.push(i), this.breadcrumb.push(s), this.pushTraceQueue(i);
+    this.resources.push(r), this.breadcrumb.push(a), this.pushTraceQueue(this.setTraceData(r));
   }
   saveBreadcrumb(t) {
     this.breadcrumb.push(t), this.breadcrumb.length > this.maxBreadcrumbs && this.breadcrumb.shift();
@@ -588,42 +619,42 @@ class Y {
     this.queue = [];
   }
   handleObserverResource(t) {
-    let n = d.Info;
-    if (t.duration > 1e3 && t.duration < 1500 ? n = d.Warning : t.duration > 1500 && (n = d.Error), t.duration > 1e3) {
-      let r = {
-        dataId: y(`${t.entryType}-${t.name}`),
+    let n = f.Info;
+    if (t.duration > 1e3 && t.duration < 1500 ? n = f.Warning : t.duration > 1500 && (n = f.Error), t.duration > 1e3) {
+      let i = {
+        dataId: N(`${t.entryType}-${t.name}`),
         url: t.name,
         name: `${t.entryType}-duration-${t.initiatorType}`,
-        type: c.PERF,
+        type: u.PERF,
         level: n,
         message: `duration:${Math.round(t.duration)}`,
         time: h()
       };
-      this.resources.push(r), this.pushTraceQueue(r);
+      this.resources.push(i), this.pushTraceQueue(this.setTraceData(i));
     }
   }
   createPerfReport({
     perfBeforeSend: t,
     perfOnSend: n
   }) {
-    const r = (i) => {
-      this.perfData = { ...this.perfData, ...We(i) };
+    const i = (r) => {
+      this.perfData = { ...this.perfData, ...Be(r) };
     };
     return setTimeout(() => {
       (PerformanceObserver && PerformanceObserver.supportedEntryTypes || []).indexOf("layout-shift") !== -1 ? globalThis.addEventListener(
         "visibilitychange",
         async () => {
-          document.visibilityState === "hidden" && (t == null || t(this.perfData), this.debug && console.log("hidden", this.perfData), await this.send(this.perfData), n == null || n());
+          document.visibilityState === "hidden" && (t == null || t(this.perfData), this.debug && console.log("hidden", this.perfData), await this.send(this.setTraceData(this.perfData)), n == null || n());
         },
         { capture: !0, once: !0 }
       ) : globalThis.addEventListener(
         "pagehide",
         async () => {
-          t == null || t(this.perfData), this.debug && console.log("pagehide", this.perfData), await this.send(this.perfData), n == null || n();
+          t == null || t(this.perfData), this.debug && console.log("pagehide", this.perfData), await this.send(this.setTraceData(this.perfData)), n == null || n();
         },
         { capture: !0, once: !0 }
       );
-    }), r;
+    }), i;
   }
   runSendAsync() {
     this.timerId || (this.debug && console.log("[send queue start]"), this.timerId = setInterval(() => {
@@ -636,7 +667,7 @@ class Y {
     }, this.sendTimer));
   }
   pushTraceQueue(t) {
-    this.queue.push(this.setTraceData(t)), this.runSendAsync();
+    this.queue.push(t), this.runSendAsync();
   }
   // 捕获全局错误
   onGlobalError(t) {
@@ -648,32 +679,32 @@ class Y {
   onGlobalClick(t) {
     window.addEventListener("mousedown", (n) => {
       var o;
-      let r = n.target, i = [];
-      for (; r.nodeName !== "HTML"; )
-        r.id ? i.push(`#${r.id}`) : (o = r.classList) != null && o.length ? i.push(`.${Array.from(r.classList).join(".")}`) : i.push(r.nodeName), r = r.parentNode;
-      let s = "";
-      for (let a = i.length - 1; a >= 0; a--)
-        s += i[a] + (a > 0 ? ">" : "");
-      const u = {
+      let i = n.target, r = [];
+      for (; i.nodeName !== "HTML"; )
+        i.id ? r.push(`#${i.id}`) : (o = i.classList) != null && o.length ? r.push(`.${Array.from(i.classList).join(".")}`) : r.push(i.nodeName), i = i.parentNode;
+      let a = "";
+      for (let c = r.length - 1; c >= 0; c--)
+        a += r[c] + (c > 0 ? ">" : "");
+      const s = {
         name: "click",
-        level: d.Normal,
+        level: f.Normal,
         type: m.CLICK,
-        category: g.User,
-        message: s,
+        category: p.User,
+        message: a,
         time: h()
       };
-      t == null || t(u), this.saveBreadcrumb(u);
+      t == null || t(s), this.saveBreadcrumb(s);
     });
   }
   // 普通日志
   info(t, n) {
     this.log({
       name: "customer-info",
-      type: c.LOG,
-      level: d.Info,
+      type: u.LOG,
+      level: f.Info,
       message: t,
       time: h(),
-      dataId: y(`${t}|${n || ""}`),
+      dataId: N(`${t}|${n || ""}`),
       tag: n
     });
   }
@@ -681,11 +712,11 @@ class Y {
   warn(t, n) {
     this.log({
       name: "customer-warn",
-      type: c.LOG,
-      level: d.Warning,
+      type: u.LOG,
+      level: f.Warning,
       message: t,
       time: h(),
-      dataId: y(`${t}|${n || ""}`),
+      dataId: N(`${t}|${n || ""}`),
       tag: n
     });
   }
@@ -693,39 +724,69 @@ class Y {
   error(t, n) {
     this.log({
       name: "customer-error",
-      type: c.LOG,
-      level: d.Error,
+      type: u.LOG,
+      level: f.Error,
       message: t,
       time: h(),
-      dataId: y(`${t}|${n || ""}`),
+      dataId: N(`${t}|${n || ""}`),
       tag: n
     });
   }
   // 初始化 SDK
   static init(t) {
-    const n = new Y(t);
-    return n.observer.observe({
+    const n = new Z(t);
+    n.observer.observe({
       entryTypes: ["resource"]
-    }), globalThis.$trace = n, globalThis.fetch = ct(de(n, "fetch")), globalThis.XMLHttpRequest = dt(de(n, "xhr")), qe(
+    }), globalThis.$trace = n, globalThis.fetch = ht(fe(n, "fetch")), globalThis.XMLHttpRequest = pt(fe(n, "xhr")), ke(
       n.createPerfReport({
         perfOnSend: t.perfOnSend,
         perfBeforeSend: t.perfBeforeSend
       })
-    ), n;
+    );
+    function i() {
+      return new Promise((r, a) => {
+        var o;
+        const s = (o = globalThis.indexedDB) == null ? void 0 : o.open("_LOG_SDK_DATABASE_", 1);
+        s.onerror = (c) => {
+          a(c);
+        }, s.onupgradeneeded = (c) => {
+          const d = s.result;
+          d.objectStoreNames.contains("logs") || d.createObjectStore("logs", { keyPath: "traceId" }), r(s.result);
+        }, s.onsuccess = (c) => {
+          r(s.result);
+        };
+      });
+    }
+    return globalThis.onbeforeunload && (globalThis.onbeforeunload = async (r) => {
+      try {
+        const s = (await i()).transaction("logs", "readwrite").objectStore("logs");
+        for (const o of n.traceQueue)
+          s.add(o);
+      } catch (a) {
+        console.error(a);
+      }
+    }), i().then((r) => {
+      const a = r.transaction("logs", "readonly").objectStore("logs").getAll();
+      a.onsuccess = (s) => {
+        const o = s.target.result;
+        for (const c of o)
+          n.pushTraceQueue(c);
+      };
+    }), n;
   }
 }
-const { fetch: ut } = globalThis, ct = ({ appId: e, pagePath: t, onError: n, onBefore: r, onAfter: i }) => {
-  async function s(...u) {
-    let [o, a] = u;
-    const f = h();
+const { fetch: ft } = globalThis, ht = ({ appId: e, pagePath: t, onError: n, onBefore: i, onAfter: r }) => {
+  async function a(...s) {
+    let [o, c] = s;
+    const d = h();
     let l;
-    u[0] instanceof Request ? o = new URL(o.url) : /^http(s):\/\//.test(u[0]) ? o = new URL(u[0]) : u[0].startsWith("//") ? o = new URL(`${globalThis.location.protocol}${u[0]}`) : (o = new URL(globalThis.location.href), o.pathname = u[0]), a || (a = {}), a.headers || (a.headers = {}), a.headers.sw8 = Ce({
+    s[0] instanceof Request ? o = new URL(o.url) : /^http(s):\/\//.test(s[0]) ? o = new URL(s[0]) : s[0].startsWith("//") ? o = new URL(`${globalThis.location.protocol}${s[0]}`) : (o = new URL(globalThis.location.href), o.pathname = s[0]), c || (c = {}), c.headers || (c.headers = {}), c.headers.sw8 = Oe({
       appId: e,
       herf: o.href,
       pagePath: t
     });
     try {
-      r && r({ url: o, method: a.method, options: a }), l = await ut(o, a), i && i(l);
+      i && i({ url: o, method: c.method, options: c }), l = await ft(o, c), r && r(l);
     } catch {
     }
     if (l)
@@ -733,71 +794,71 @@ const { fetch: ut } = globalThis, ct = ({ appId: e, pagePath: t, onError: n, onB
         url: o,
         status: l.status,
         statusText: l.statusText,
-        method: a.method,
-        body: a.body,
-        elapsedTime: h() - f
+        method: c.method,
+        body: c.body,
+        elapsedTime: h() - d
       }), l;
   }
-  return s;
+  return a;
 };
-function lt(e, { method: t, onError: n, onBefore: r, onAfter: i }) {
-  const s = (u) => {
-    const o = u.target;
+function gt(e, { method: t, onError: n, onBefore: i, onAfter: r }) {
+  const a = (s) => {
+    const o = s.target;
     n && n({
       url: o.responseURL,
       status: o.status,
       statusText: o.statusText,
       method: t,
       body: e.body,
-      elapsedTime: u.loaded
+      elapsedTime: s.loaded
     });
   };
-  e.addEventListener("loadstart", (u) => {
-    const o = u.target;
-    r && r({
+  e.addEventListener("loadstart", (s) => {
+    const o = s.target;
+    i && i({
       url: o.responseURL,
       method: o.response.method,
       options: o.getAllResponseHeaders()
     });
-  }), e.addEventListener("load", (u) => {
-    const o = u.target;
-    o.status >= 200 && o.status < 300 || s(u);
-  }), e.addEventListener("loadend", (u) => {
-    const o = u.target;
-    i && i(o.response);
-  }), e.addEventListener("error", s), e.addEventListener("abort", s), e.addEventListener("timeout", s);
+  }), e.addEventListener("load", (s) => {
+    const o = s.target;
+    o.status >= 200 && o.status < 300 || a(s);
+  }), e.addEventListener("loadend", (s) => {
+    const o = s.target;
+    r && r(o.response);
+  }), e.addEventListener("error", a), e.addEventListener("abort", a), e.addEventListener("timeout", a);
 }
-const dt = ({ appId: e, pagePath: t, onError: n, onBefore: r, onAfter: i }) => {
-  const s = XMLHttpRequest.prototype.open, u = XMLHttpRequest.prototype.send;
-  return XMLHttpRequest.prototype.open = function(o, a, ...f) {
+const pt = ({ appId: e, pagePath: t, onError: n, onBefore: i, onAfter: r }) => {
+  const a = XMLHttpRequest.prototype.open, s = XMLHttpRequest.prototype.send;
+  return XMLHttpRequest.prototype.open = function(o, c, ...d) {
     let l;
-    typeof a == "string" ? /^http(s):\/\//.test(a) ? l = new URL(a) : a.startsWith("//") ? l = new URL(`${globalThis.location.protocol}${a}`) : (l = new URL(globalThis.location.href), l.pathname = a) : l = a, lt(this, {
+    typeof c == "string" ? /^http(s):\/\//.test(c) ? l = new URL(c) : c.startsWith("//") ? l = new URL(`${globalThis.location.protocol}${c}`) : (l = new URL(globalThis.location.href), l.pathname = c) : l = c, gt(this, {
       method: o,
       onError: n,
-      onBefore: r,
-      onAfter: i
-    }), s.call(this, o, a, ...f), this.setRequestHeader(
+      onBefore: i,
+      onAfter: r
+    }), a.call(this, o, c, ...d), this.setRequestHeader(
       "sw8",
-      Ce({
+      Oe({
         appId: e,
         herf: l.href,
         pagePath: t
       })
     );
   }, XMLHttpRequest.prototype.send = function(o) {
-    this.body = o, u.call(this, o);
+    this.body = o, s.call(this, o);
   }, XMLHttpRequest;
 };
-var I = /* @__PURE__ */ ((e) => (e.PAGE_VIEW = "PageView", e.EVENT = "EVENT", e.PERF = "Performance", e.RESOURCE = "Resource", e.ACTION = "Action", e.FETCH = "Fetch", e.CODE_ERROR = "CodeError", e.CONSOLE = "Console", e.CUSTOMER = "Customer", e))(I || {}), L = /* @__PURE__ */ ((e) => (e.MOBILE = "mobile", e.PC = "pc", e.WEBVIEW = "webview", e.MINI_PROGRAM = "miniProgram", e.UNKNOWN = "unknown", e))(L || {}), C = /* @__PURE__ */ ((e) => (e.error = "error", e.warn = "warn", e.info = "info", e.debug = "debug", e))(C || {}), w = /* @__PURE__ */ ((e) => (e.ANDROID_H5 = "android", e.IOS_H5 = "ios", e.PC_H5 = "pc", e.BROWSER_H5 = "browser", e))(w || {}), g = /* @__PURE__ */ ((e) => (e.Http = "http", e.User = "user", e.Debug = "debug", e.Exception = "exception", e.Lifecycle = "lifecycle", e))(g || {}), m = /* @__PURE__ */ ((e) => (e.ROUTE = "Route", e.CLICK = "UI.Click", e.CONSOLE = "Console", e.FETCH = "Fetch", e.UNHANDLEDREJECTION = "Unhandledrejection", e.RESOURCE = "Resource", e.CODE_ERROR = "Code Error", e.CUSTOMER = "Customer", e))(m || {}), d = /* @__PURE__ */ ((e) => (e.Else = "else", e.Error = "error", e.Warning = "warning", e.Info = "info", e.Debug = "debug", e.Low = "low", e.Normal = "normal", e.High = "high", e.Critical = "critical", e))(d || {}), c = /* @__PURE__ */ ((e) => (e.UNKNOWN = "UNKNOWN", e.UNKNOWN_FUNCTION = "UNKNOWN_FUNCTION", e.JAVASCRIPT = "JAVASCRIPT", e.LOG = "LOG", e.HTTP = "HTTP", e.RESOURCE = "RESOURCE", e.PROMISE = "PROMISE", e.ROUTE = "ROUTE", e.PERF = "PERF", e.VUE = "VUE", e.REACT = "REACT", e))(c || {}), p = /* @__PURE__ */ ((e) => (e.GOOD = "good", e.NEEDS_IMPROVEMENT = "needs improvement", e.POOR = "poor", e))(p || {});
-let N;
-const ft = (e) => {
+var T = /* @__PURE__ */ ((e) => (e.PAGE_VIEW = "PageView", e.EVENT = "EVENT", e.PERF = "Performance", e.RESOURCE = "Resource", e.ACTION = "Action", e.FETCH = "Fetch", e.CODE_ERROR = "CodeError", e.CONSOLE = "Console", e.CUSTOMER = "Customer", e))(T || {}), L = /* @__PURE__ */ ((e) => (e.MOBILE = "mobile", e.PC = "pc", e.WEBVIEW = "webview", e.MINI_PROGRAM = "miniProgram", e.UNKNOWN = "unknown", e))(L || {}), I = /* @__PURE__ */ ((e) => (e.error = "error", e.warn = "warn", e.info = "info", e.debug = "debug", e))(I || {}), U = /* @__PURE__ */ ((e) => (e.ANDROID_H5 = "android", e.IOS_H5 = "ios", e.PC_H5 = "pc", e.BROWSER_H5 = "browser", e))(U || {}), p = /* @__PURE__ */ ((e) => (e.Http = "http", e.User = "user", e.Debug = "debug", e.Exception = "exception", e.Lifecycle = "lifecycle", e))(p || {}), m = /* @__PURE__ */ ((e) => (e.ROUTE = "Route", e.CLICK = "UI.Click", e.CONSOLE = "Console", e.FETCH = "Fetch", e.UNHANDLEDREJECTION = "Unhandledrejection", e.RESOURCE = "Resource", e.CODE_ERROR = "Code Error", e.CUSTOMER = "Customer", e))(m || {}), f = /* @__PURE__ */ ((e) => (e.Else = "else", e.Error = "error", e.Warning = "warning", e.Info = "info", e.Debug = "debug", e.Low = "low", e.Normal = "normal", e.High = "high", e.Critical = "critical", e))(f || {}), u = /* @__PURE__ */ ((e) => (e.UNKNOWN = "UNKNOWN", e.UNKNOWN_FUNCTION = "UNKNOWN_FUNCTION", e.JAVASCRIPT = "JAVASCRIPT", e.LOG = "LOG", e.HTTP = "HTTP", e.RESOURCE = "RESOURCE", e.PROMISE = "PROMISE", e.ROUTE = "ROUTE", e.PERF = "PERF", e.VUE = "VUE", e.REACT = "REACT", e))(u || {}), g = /* @__PURE__ */ ((e) => (e.GOOD = "good", e.NEEDS_IMPROVEMENT = "needs improvement", e.POOR = "poor", e))(g || {}), D = /* @__PURE__ */ ((e) => (e.fetch = "fetch", e.xhr = "xhr", e.beacon = "beacon", e.img = "img", e))(D || {});
+let x;
+const mt = (e) => {
   if (!e.appId) {
     console.error(new Error("appId is required"));
     return;
   }
-  return N && N.appId === e.appId || (N = Y.init(e), e.debug && console.log("instance: ", N)), N;
+  return x && x.appId === e.appId || (x = Z.init(e), e.debug && console.log("instance: ", x)), x;
 };
-globalThis.$traceInit = ft;
+globalThis.$traceInit = mt;
 export {
-  ft as init
+  mt as init
 };

@@ -25,6 +25,7 @@ export function sendByImg(url: string, data: TraceData) {
 export function sendBeacon(url: string, data: TraceData) {
   if (typeof navigator === "undefined") return;
   navigator.sendBeacon && navigator.sendBeacon(url, JSON.stringify(data));
+  return Promise.resolve();
 }
 
 export function sendByXHR(url: string, data: TraceData) {

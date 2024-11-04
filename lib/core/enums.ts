@@ -145,3 +145,10 @@ export enum TracePerfRating {
   NEEDS_IMPROVEMENT = "needs improvement",
   POOR = "poor",
 }
+
+export enum SendType {
+  fetch = "fetch",
+  xhr = "xhr",
+  beacon = "beacon",
+  img = "img"
+}

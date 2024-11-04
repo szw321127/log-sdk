@@ -376,7 +376,7 @@ export interface IBaseTrace {
   saveError(data: ErrorEvent): void;
   setTraceData(data: TraceTypeData | TracePerf): TraceData;
   // 添加日志到队列
-  pushTraceQueue(data: TraceTypeData | TracePerf): void;
+  pushTraceQueue(data: TraceData): void;
   // 清空队列
   clearQueue(): void;
   // 配置用户信息
@@ -384,7 +384,7 @@ export interface IBaseTrace {
   // 清空用户信息
   clearUserInfo(): void;
   // 发送日志
-  send(data: TraceTypeData | TracePerf): Promise<void>;
+  send(data: TraceData): Promise<unknown> | undefined;
   // 日志打印
   log(log: TraceDataLog): void;
   // 普通日志
@@ -395,13 +395,16 @@ export interface IBaseTrace {
   error(message: string, tag?: string): void;
 }
 
+export type SendType = "xhr" | "fetch" | "beacon" | "img";
+
 export type TraceOptions = {
   perfOnSend?: () => void;
   perfBeforeSend?: (data?: TracePerf) => void;
   maxBreadcrumbs?: number;
   debug?: boolean;
-  dsn: string;
+  dsn?: string;
   appId: string;
+  sendType?: SendType;
 };
 
 export const init: (options: TraceOptions) => IBaseTrace;
