@@ -400,15 +400,18 @@ export function openIDB() {
     request.onerror = (event) => {
       reject(event);
     };
-    request.onupgradeneeded = (event) => {
+    request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains("logs")) {
         db.createObjectStore("logs", { keyPath: "traceId" });
+        resolve(request.result);
       }
-      resolve(request.result);
     };
-    if (request.result) {
-      resolve(request.result);
-    }
+    request.onsuccess = () => {
+      const db = request.result;
+      if (db.objectStoreNames.contains("logs")) {
+        resolve(request.result);
+      }
+    };
   });
 }
