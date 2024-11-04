@@ -407,8 +407,8 @@ export function openIDB() {
       }
       resolve(request.result);
     };
-    request.onsuccess = (event) => {
+    if (request.result) {
       resolve(request.result);
-    };
+    }
   });
 }

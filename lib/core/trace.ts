@@ -445,15 +445,13 @@ export class Trace implements IBaseTrace {
 
     openIDB().then((db) => {
       const transaction = db.transaction("logs", "readwrite");
-      transaction.oncomplete = () => {
-        const request = transaction.objectStore("logs").getAll();
-        request.onsuccess = (e) => {
-          const datas = (e.target as IDBRequest).result as TraceData[];
-          for (const data of datas) {
-            traceSdk.pushTraceQueue(data);
-          }
-          db.transaction("logs", "readwrite").objectStore("logs").clear();
-        };
+      const request = transaction.objectStore("logs").getAll();
+      request.onsuccess = (e) => {
+        const datas = (e.target as IDBRequest).result as TraceData[];
+        for (const data of datas) {
+          traceSdk.pushTraceQueue(data);
+        }
+        db.transaction("logs", "readwrite").objectStore("logs").clear();
       };
     });
 
