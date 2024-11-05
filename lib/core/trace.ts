@@ -48,6 +48,10 @@ import {
 type UserInfo = Omit<IBaseUserTrace, "fpId">;
 
 export class Trace implements IBaseTrace {
+  // 等待上报数据队列
+  #queue: TraceData[] = [];
+  // 用户信息
+  #userInfo: UserInfo = {};
   // 上报间隔
   private sendTimer: number = 1000;
   // 上报定时器
@@ -58,12 +62,8 @@ export class Trace implements IBaseTrace {
   };
   // 日志上报后端API
   private dsn: string = "";
-  // 等待上报数据队列
-  private queue: TraceData[] = [];
   // 资源数据
   private resources: TraceDataResource[] = [];
-  // 用户信息
-  private userInfo: UserInfo = {};
   // 发送数据方式
   private sendType: SendType = SendType.img;
 
@@ -87,7 +87,7 @@ export class Trace implements IBaseTrace {
   public maxBreadcrumbs = 10;
 
   get traceQueue() {
-    return this.queue;
+    return this.#queue;
   }
 
   // 性能观察者
@@ -172,10 +172,10 @@ export class Trace implements IBaseTrace {
       ua: this.userAgent,
       browserType: this.browserType,
       fpId: this.fpId!,
-      uid: this.userInfo?.uid,
-      userName: this.userInfo?.userName,
-      email: this.userInfo?.email,
-      phone: this.userInfo?.phone,
+      uid: this.#userInfo?.uid,
+      userName: this.#userInfo?.userName,
+      email: this.#userInfo?.email,
+      phone: this.#userInfo?.phone,
       appId: this.appId,
       clientType: this.clientType,
       url: document.URL,
@@ -240,13 +240,13 @@ export class Trace implements IBaseTrace {
     }
   }
   public setUserInfo(userInfo: UserInfo) {
-    this.userInfo = userInfo;
+    this.#userInfo = userInfo;
   }
   public clearUserInfo() {
-    this.userInfo = {};
+    this.#userInfo = {};
   }
   public clearQueue(): void {
-    this.queue = [];
+    this.#queue = [];
   }
   private handleObserverResource(entry: PerformanceResourceTiming) {
     let level = TraceDataSeverity.Info;
@@ -318,7 +318,7 @@ export class Trace implements IBaseTrace {
     }
     this.debug && console.log("[send queue start]");
     this.timerId = setInterval(() => {
-      const data = this.queue.shift();
+      const data = this.#queue.shift();
       if (!data) {
         this.debug && console.log("[send queue end]");
         // @ts-ignore
@@ -331,7 +331,7 @@ export class Trace implements IBaseTrace {
     }, this.sendTimer) as unknown;
   }
   public pushTraceQueue(data: TraceData) {
-    this.queue.push(data);
+    this.#queue.push(data);
     this.runSendAsync();
   }
   // 捕获全局错误

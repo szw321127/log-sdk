@@ -2,8 +2,16 @@ import { encode } from "js-base64";
 import { safeStringify } from "@/core";
 import { TraceData } from "index";
 
+let sendErrorCount = 0;
+
 export function sendByImg(url: string, data: TraceData) {
   return new Promise<void>((reslove, reject) => {
+    if (sendErrorCount > 5) {
+      console.error("The dsn is invalid.");
+      sendErrorCount = 0;
+      reject();
+      return;
+    }
     const spliceStr = url.indexOf("?") === -1 ? "?" : "&";
     const base64 = encode(safeStringify(data));
     const imageUrl = `${url}${spliceStr}data=${encodeURIComponent(base64)}`;
@@ -12,10 +20,12 @@ export function sendByImg(url: string, data: TraceData) {
     img.onload = function () {
       console.log("Tracking data sent successfully!");
       reslove();
+      sendErrorCount = 0;
       img = null;
     };
     img.onerror = function (e: string | Event) {
       console.error("Failed to send tracking data.");
+      sendErrorCount++;
       reject(e);
       img = null;
     };

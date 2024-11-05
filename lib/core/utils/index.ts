@@ -403,14 +403,16 @@ export function openIDB() {
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains("logs")) {
-        db.createObjectStore("logs", { keyPath: "traceId" });
-        resolve(request.result);
+        const store = db.createObjectStore("logs", { keyPath: "traceId" });
+        store.transaction.oncomplete = () => resolve(request.result);
       }
     };
     request.onsuccess = () => {
       const db = request.result;
-      if (db.objectStoreNames.contains("logs")) {
-        resolve(request.result);
+      if (request.transaction) {
+        request.transaction.oncomplete = () => resolve(db);
+      } else {
+        resolve(db);
       }
     };
   });
