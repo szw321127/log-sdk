@@ -13,6 +13,7 @@ export default defineConfig(({ command, mode }) => {
         formats: ["es", "iife", "cjs", "umd"],
         fileName: (format) => `log-sdk.${format}.js`,
       },
+      target: "es2015",
       rollupOptions: {
         output: {
           extend: true,

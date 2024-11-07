@@ -374,6 +374,7 @@ export interface IBaseTrace {
   onGlobalClick(callback?: (bc: TraceAction) => {}): void;
   saveBreadcrumb(data: TraceAction): void;
   saveError(data: ErrorEvent): void;
+  // 生成日志数据
   setTraceData(data: TraceTypeData | TracePerf): TraceData;
   // 添加日志到队列
   pushTraceQueue(data: TraceData): void;
@@ -393,6 +394,8 @@ export interface IBaseTrace {
   warn(message: string, tag?: string): void;
   // 错误日志
   error(message: string, tag?: string): void;
+  // 页面访问日志
+  pageView(route: string, title?: string): void;
 }
 
 export type SendType = "xhr" | "fetch" | "beacon" | "img";

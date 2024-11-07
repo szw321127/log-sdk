@@ -1,6 +1,6 @@
-import { encode } from "js-base64";
 import { safeStringify } from "@/core";
 import { TraceData } from "index";
+import { compressToEncodedURIComponent } from "lz-string";
 
 let sendErrorCount = 0;
 
@@ -13,8 +13,7 @@ export function sendByImg(url: string, data: TraceData) {
       return;
     }
     const spliceStr = url.indexOf("?") === -1 ? "?" : "&";
-    const base64 = encode(safeStringify(data));
-    const imageUrl = `${url}${spliceStr}data=${encodeURIComponent(base64)}`;
+    const imageUrl = `${url}${spliceStr}data=${compressToEncodedURIComponent(safeStringify(data))}`;
     let img: HTMLImageElement | null = new Image();
     img.src = imageUrl;
     img.onload = function () {

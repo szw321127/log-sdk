@@ -43,6 +43,7 @@ import {
   TraceDataResource,
   TraceDataLog,
   IBaseUserTrace,
+  TraceDataPageView,
 } from "index";
 
 type UserInfo = Omit<IBaseUserTrace, "fpId">;
@@ -53,7 +54,7 @@ export class Trace implements IBaseTrace {
   // 用户信息
   #userInfo: UserInfo = {};
   // 上报间隔
-  private sendTimer: number = 1000;
+  private sendTimer: number = 100;
   // 上报定时器
   private timerId: unknown;
   // 性能日志数据
@@ -115,8 +116,90 @@ export class Trace implements IBaseTrace {
       });
     });
   }
+  private handleObserverResource(entry: PerformanceResourceTiming) {
+    let level = TraceDataSeverity.Info;
+    if (entry.duration > 1000 && entry.duration < 1500) {
+      level = TraceDataSeverity.Warning;
+    } else if (entry.duration > 1500) {
+      level = TraceDataSeverity.Error;
+    }
+    if (entry.duration > 1000) {
+      let traceData = {
+        dataId: hashCode(`${entry.entryType}-${entry.name}`),
+        url: entry.name,
+        name: `${entry.entryType}-duration-${entry.initiatorType}`,
+        type: TraceDataTypes.PERF,
+        level,
+        message: `duration:${Math.round(entry.duration)}`,
+        time: getTimestamp(),
+      };
+      this.resources.push(traceData);
+      this.pushTraceQueue(this.setTraceData(traceData));
+    }
+  }
+  private createPerfReport({
+    perfBeforeSend,
+    perfOnSend,
+  }: {
+    perfBeforeSend?: (data: TracePerf) => void;
+    perfOnSend?: () => void;
+  }) {
+    const report = (metric: Metric) => {
+      this.perfData = { ...this.perfData, ...mapMetric(metric) };
+    };
+
+    setTimeout(() => {
+      const supportedEntryTypes = (PerformanceObserver && PerformanceObserver.supportedEntryTypes) || [];
+      const isVisibilityChangeSupported = supportedEntryTypes.indexOf("layout-shift") !== -1;
+
+      if (isVisibilityChangeSupported) {
+        globalThis.addEventListener(
+          "visibilitychange",
+          async () => {
+            if (document.visibilityState === "hidden") {
+              perfBeforeSend?.(this.perfData);
+              this.debug && console.log("hidden", this.perfData);
+              await this.send(this.setTraceData(this.perfData));
+              perfOnSend?.();
+            }
+          },
+          { capture: true, once: true }
+        );
+      } else {
+        globalThis.addEventListener(
+          "pagehide",
+          async () => {
+            perfBeforeSend?.(this.perfData);
+            this.debug && console.log("pagehide", this.perfData);
+            await this.send(this.setTraceData(this.perfData));
+            perfOnSend?.();
+          },
+          { capture: true, once: true }
+        );
+      }
+    });
+    return report;
+  }
+  private runSendAsync() {
+    if (this.timerId) {
+      return;
+    }
+    this.debug && console.log("[send queue start]");
+    this.timerId = setInterval(() => {
+      const data = this.#queue.shift();
+      if (!data) {
+        this.debug && console.log("[send queue end]");
+        // @ts-ignore
+        clearInterval(this.timerId);
+        this.timerId = undefined;
+        return;
+      }
+      this.send(data);
+      this.debug && console.log("[data]: ", data);
+    }, this.sendTimer) as unknown;
+  }
   // 日志打印
-  public log(log: TraceDataLog) {
+  public log(log: TraceDataLog | TraceDataPageView) {
     this.saveBreadcrumb(
       Object.assign(
         {
@@ -131,7 +214,54 @@ export class Trace implements IBaseTrace {
       )
     );
     this.debug && console.log(`log: ${JSON.stringify(log)}`);
-    return this.send(this.setTraceData(log));
+    this.pushTraceQueue(this.setTraceData(log));
+  }
+  // 普通日志
+  public info(message: string, tag?: string) {
+    this.log({
+      name: "customer-info",
+      type: TraceDataTypes.LOG,
+      level: TraceDataSeverity.Info,
+      message,
+      time: getTimestamp(),
+      dataId: hashCode(`${message}|${tag || ""}`),
+      tag,
+    });
+  }
+  // 警告日志
+  public warn(message: string, tag?: string) {
+    this.log({
+      name: "customer-warn",
+      type: TraceDataTypes.LOG,
+      level: TraceDataSeverity.Warning,
+      message,
+      time: getTimestamp(),
+      dataId: hashCode(`${message}|${tag || ""}`),
+      tag,
+    });
+  }
+  // 错误日志
+  public error(message: string, tag?: string) {
+    this.log({
+      name: "customer-error",
+      type: TraceDataTypes.LOG,
+      level: TraceDataSeverity.Error,
+      message,
+      time: getTimestamp(),
+      dataId: hashCode(`${message}|${tag || ""}`),
+      tag,
+    });
+  }
+  public pageView(route: string, title?: string) {
+    this.log({
+      name: "page-view",
+      type: TraceDataTypes.ROUTE,
+      level: TraceDataSeverity.Info,
+      message: title || "",
+      time: getTimestamp(),
+      dataId: hashCode(`${route}|${title || ""}`),
+      route: route,
+    });
   }
   public send(data: TraceData) {
     switch (this.sendType) {
@@ -248,88 +378,6 @@ export class Trace implements IBaseTrace {
   public clearQueue(): void {
     this.#queue = [];
   }
-  private handleObserverResource(entry: PerformanceResourceTiming) {
-    let level = TraceDataSeverity.Info;
-    if (entry.duration > 1000 && entry.duration < 1500) {
-      level = TraceDataSeverity.Warning;
-    } else if (entry.duration > 1500) {
-      level = TraceDataSeverity.Error;
-    }
-    if (entry.duration > 1000) {
-      let traceData = {
-        dataId: hashCode(`${entry.entryType}-${entry.name}`),
-        url: entry.name,
-        name: `${entry.entryType}-duration-${entry.initiatorType}`,
-        type: TraceDataTypes.PERF,
-        level,
-        message: `duration:${Math.round(entry.duration)}`,
-        time: getTimestamp(),
-      };
-      this.resources.push(traceData);
-      this.pushTraceQueue(this.setTraceData(traceData));
-    }
-  }
-  private createPerfReport({
-    perfBeforeSend,
-    perfOnSend,
-  }: {
-    perfBeforeSend?: (data: TracePerf) => void;
-    perfOnSend?: () => void;
-  }) {
-    const report = (metric: Metric) => {
-      this.perfData = { ...this.perfData, ...mapMetric(metric) };
-    };
-
-    setTimeout(() => {
-      const supportedEntryTypes = (PerformanceObserver && PerformanceObserver.supportedEntryTypes) || [];
-      const isLatestVisibilityChangeSupported = supportedEntryTypes.indexOf("layout-shift") !== -1;
-
-      if (isLatestVisibilityChangeSupported) {
-        globalThis.addEventListener(
-          "visibilitychange",
-          async () => {
-            if (document.visibilityState === "hidden") {
-              perfBeforeSend?.(this.perfData);
-              this.debug && console.log("hidden", this.perfData);
-              await this.send(this.setTraceData(this.perfData));
-              perfOnSend?.();
-            }
-          },
-          { capture: true, once: true }
-        );
-      } else {
-        globalThis.addEventListener(
-          "pagehide",
-          async () => {
-            perfBeforeSend?.(this.perfData);
-            this.debug && console.log("pagehide", this.perfData);
-            await this.send(this.setTraceData(this.perfData));
-            perfOnSend?.();
-          },
-          { capture: true, once: true }
-        );
-      }
-    });
-    return report;
-  }
-  private runSendAsync() {
-    if (this.timerId) {
-      return;
-    }
-    this.debug && console.log("[send queue start]");
-    this.timerId = setInterval(() => {
-      const data = this.#queue.shift();
-      if (!data) {
-        this.debug && console.log("[send queue end]");
-        // @ts-ignore
-        clearInterval(this.timerId);
-        this.timerId = undefined;
-        return;
-      }
-      sendByImg(this.dsn, data);
-      this.debug && console.log("[data]: ", data);
-    }, this.sendTimer) as unknown;
-  }
   public pushTraceQueue(data: TraceData) {
     this.#queue.push(data);
     this.runSendAsync();
@@ -370,42 +418,6 @@ export class Trace implements IBaseTrace {
       };
       callback?.(bc);
       this.saveBreadcrumb(bc);
-    });
-  }
-  // 普通日志
-  public info(message: string, tag?: string) {
-    this.log({
-      name: "customer-info",
-      type: TraceDataTypes.LOG,
-      level: TraceDataSeverity.Info,
-      message,
-      time: getTimestamp(),
-      dataId: hashCode(`${message}|${tag || ""}`),
-      tag,
-    });
-  }
-  // 警告日志
-  public warn(message: string, tag?: string) {
-    this.log({
-      name: "customer-warn",
-      type: TraceDataTypes.LOG,
-      level: TraceDataSeverity.Warning,
-      message,
-      time: getTimestamp(),
-      dataId: hashCode(`${message}|${tag || ""}`),
-      tag,
-    });
-  }
-  // 错误日志
-  public error(message: string, tag?: string) {
-    this.log({
-      name: "customer-error",
-      type: TraceDataTypes.LOG,
-      level: TraceDataSeverity.Error,
-      message,
-      time: getTimestamp(),
-      dataId: hashCode(`${message}|${tag || ""}`),
-      tag,
     });
   }
   // 初始化 SDK
