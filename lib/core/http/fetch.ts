@@ -34,6 +34,7 @@ const interceptFetch = ({ appId, pagePath, onError, onBefore, onAfter }: Interce
 
     try {
       onBefore && onBefore({ url, method: options.method, options });
+      console.log(url);
       res = await originFetch(url, options);
       onAfter && onAfter(res);
     } catch (err) {}

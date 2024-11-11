@@ -866,15 +866,17 @@ const ye = class ye {
     });
   }
   pageView(t, n) {
-    this.log({
-      name: "page-view",
-      type: m.ROUTE,
-      level: b.Info,
-      message: n || "",
-      time: x(),
-      dataId: k(`${t}|${n || ""}`),
-      route: t
-    });
+    this.pushTraceQueue(
+      this.setTraceData({
+        name: "page-view",
+        type: m.ROUTE,
+        level: b.Info,
+        message: n || "",
+        time: x(),
+        dataId: k(`${t}|${n || ""}`),
+        route: t
+      })
+    );
   }
   send(t) {
     switch (this.sendType) {
@@ -1041,7 +1043,7 @@ const { fetch: jt } = globalThis, Kt = ({ appId: e, pagePath: t, onError: n, onB
         pagePath: t
       });
       try {
-        o && o({ url: s, method: i.method, options: i }), d = yield jt(s, i), r && r(d);
+        o && o({ url: s, method: i.method, options: i }), console.log(s), d = yield jt(s, i), r && r(d);
       } catch (f) {
       }
       if (d)

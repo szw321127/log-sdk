@@ -43,7 +43,6 @@ import {
   TraceDataResource,
   TraceDataLog,
   IBaseUserTrace,
-  TraceDataPageView,
 } from "index";
 
 type UserInfo = Omit<IBaseUserTrace, "fpId">;
@@ -199,7 +198,7 @@ export class Trace implements IBaseTrace {
     }, this.sendTimer) as unknown;
   }
   // 日志打印
-  public log(log: TraceDataLog | TraceDataPageView) {
+  public log(log: TraceDataLog) {
     this.saveBreadcrumb(
       Object.assign(
         {
@@ -253,15 +252,17 @@ export class Trace implements IBaseTrace {
     });
   }
   public pageView(route: string, title?: string) {
-    this.log({
-      name: "page-view",
-      type: TraceDataTypes.ROUTE,
-      level: TraceDataSeverity.Info,
-      message: title || "",
-      time: getTimestamp(),
-      dataId: hashCode(`${route}|${title || ""}`),
-      route: route,
-    });
+    this.pushTraceQueue(
+      this.setTraceData({
+        name: "page-view",
+        type: TraceDataTypes.ROUTE,
+        level: TraceDataSeverity.Info,
+        message: title || "",
+        time: getTimestamp(),
+        dataId: hashCode(`${route}|${title || ""}`),
+        route: route,
+      })
+    );
   }
   public send(data: TraceData) {
     switch (this.sendType) {
