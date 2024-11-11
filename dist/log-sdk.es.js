@@ -1037,13 +1037,13 @@ const { fetch: jt } = globalThis, Kt = ({ appId: e, pagePath: t, onError: n, onB
       let [s, i] = u;
       const c = x();
       let d;
-      u[0] instanceof Request ? s = new URL(s.url) : /^http(s):\/\//.test(u[0]) ? s = new URL(u[0]) : u[0].startsWith("//") ? s = new URL(`${globalThis.location.protocol}${u[0]}`) : (s = new URL(globalThis.location.href), s.pathname = u[0]), i || (i = {}), i.headers || (i.headers = {}), i.headers.sw8 = Ze({
+      u[0] instanceof Request ? s = new URL(s.url) : /^https?:\/\//.test(u[0]) ? s = new URL(u[0]) : u[0].startsWith("//") ? s = new URL(`${globalThis.location.protocol}${u[0]}`) : (s = new URL(globalThis.location.href), s.pathname = u[0]), i || (i = {}), i.headers || (i.headers = {}), i.headers.sw8 = Ze({
         appId: e,
         herf: s.href,
         pagePath: t
       });
       try {
-        o && o({ url: s, method: i.method, options: i }), console.log(s), d = yield jt(s, i), r && r(d);
+        o && o({ url: s, method: i.method, options: i }), d = yield jt(s, i), r && r(d);
       } catch (f) {
       }
       if (d)

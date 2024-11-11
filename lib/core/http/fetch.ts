@@ -11,7 +11,7 @@ const interceptFetch = ({ appId, pagePath, onError, onBefore, onAfter }: Interce
     if (args[0] instanceof Request) {
       url = new URL(url.url);
     } else {
-      if (/^http(s):\/\//.test(args[0])) {
+      if (/^https?:\/\//.test(args[0])) {
         url = new URL(args[0]);
       } else if (args[0].startsWith("//")) {
         url = new URL(`${globalThis.location.protocol}${args[0]}`);
@@ -34,7 +34,6 @@ const interceptFetch = ({ appId, pagePath, onError, onBefore, onAfter }: Interce
 
     try {
       onBefore && onBefore({ url, method: options.method, options });
-      console.log(url);
       res = await originFetch(url, options);
       onAfter && onAfter(res);
     } catch (err) {}
