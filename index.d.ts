@@ -71,8 +71,12 @@ export interface ITraceBaseData {
 
 // 代码异常错误信息
 export interface TractDataCodeError extends ITraceBaseData {
-  // 代码堆栈
-  stack: [];
+  // 行数
+  lineNumber: number;
+  // 列数
+  column: number;
+  // 文件地址
+  source: string;
 }
 
 // 请求类型接口

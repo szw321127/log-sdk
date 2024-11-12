@@ -44,6 +44,7 @@ import {
   TraceDataLog,
   IBaseUserTrace,
 } from "index";
+import { parse } from "stacktrace-parser";
 
 type UserInfo = Omit<IBaseUserTrace, "fpId">;
 
@@ -321,21 +322,24 @@ export class Trace implements IBaseTrace {
     let traceData: TraceTypeData;
     let breadcrumbData: TraceAction;
     if (!isResTarget) {
+      const errInfos = parse(event.error.stack)[0];
       traceData = {
         dataId: -1,
         name: "script-error",
-        level: TraceDataSeverity.Error,
-        message: event.message,
-        time: getTimestamp(),
         type: TraceDataTypes.JAVASCRIPT,
-        stack: event.error.stack,
+        level: TraceDataSeverity.Error,
+        message: event.error.message,
+        lineNumber: errInfos.lineNumber!,
+        column: errInfos.column!,
+        source: errInfos.file!,
+        time: getTimestamp(),
       };
       breadcrumbData = {
         name: event.error.name,
         type: BreadcrumbTypes.CODE_ERROR,
         category: BreadcrumbsCategorys.Exception,
         level: TraceDataSeverity.Error,
-        message: event.message,
+        message: event.error.message,
         stack: event.error.stack,
         time: getTimestamp(),
       };
