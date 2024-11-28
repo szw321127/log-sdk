@@ -1,0 +1,5 @@
+**/*
+!/dist/**
+!index.d.ts
+!LICENSE
+!README.md

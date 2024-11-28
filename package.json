@@ -1,7 +1,15 @@
 {
-  "name": "log-sdk",
+  "name": "hugo-log-sdk",
   "version": "1.1.0",
+  "author": "hugo sheng",
   "description": "全链路日志SDK",
+  "license": "MIT",
+  "keywords": [
+    "log",
+    "sdk",
+    "全链路",
+    "日志"
+  ],
   "main": "./dist/log-sdk.umd.js",
   "module": "./dist/log-sdk.es.js",
   "types": "index.d.ts",
@@ -15,11 +23,8 @@
     "url": "git+https://gitee.com/yxxzj/log-sdk.git"
   },
   "scripts": {
-    "build:vite": "vite build"
+    "build": "vite build"
   },
-  "keywords": [],
-  "author": "",
-  "license": "MIT",
   "dependencies": {
     "js-base64": "^3.7.7",
     "lz-string": "^1.5.0",
